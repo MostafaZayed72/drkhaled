@@ -18,11 +18,16 @@ import {
   MessageCircle,
   MapPin,
 } from 'lucide-vue-next'
-import type { AppointmentSlot, ConsultationType, PreferredContactMethod } from '~/types/database'
+import type { AppointmentSlot, PreferredContactMethod } from '~/types/database'
 
 const config = useRuntimeConfig()
-const { locale, t } = useI18n()
+const { locale, t, tm, rt } = useI18n()
 const { fetchUpcomingSlots, bookSlot, updateBookingIntake } = useAppointments()
+
+const branches = computed(() => {
+  const raw = tm('contact.branchesList') as unknown[]
+  return Array.isArray(raw) ? raw.map((b) => rt(b as any)) : []
+})
 
 const slots = ref<AppointmentSlot[]>([])
 const loading = ref(true)
@@ -36,10 +41,9 @@ const bookingConfirmed = ref<{
   id: string
   name: string
   phone: string
+  branch: string
   date: string
   time: string
-  consultationType: ConsultationType
-  service?: string
   notes?: string
 } | null>(null)
 
@@ -48,9 +52,9 @@ const intakeSaved = ref(false)
 const intakeError = ref('')
 const intakeForm = reactive({
   age: '',
-  serviceInterest: '',
-  otherService: '',
-  painLevel: 'none',
+  procedureInterest: '',
+  otherProcedure: '',
+  previousProcedures: 'no' as 'no' | 'yes',
   hasChronic: 'no' as 'no' | 'yes',
   chronicDetails: '',
   preferredContact: 'whatsapp' as PreferredContactMethod,
@@ -59,11 +63,10 @@ const intakeForm = reactive({
 const form = reactive({
   name: '',
   phone: '',
-  service: '',
+  branch: '',
   notes: '',
 })
 
-// Calendar state
 const now = new Date()
 const viewYear = ref(now.getFullYear())
 const viewMonth = ref(now.getMonth())
@@ -87,6 +90,9 @@ const loadSlots = async () => {
 
 onMounted(() => {
   loadSlots()
+  if (!form.branch && branches.value.length > 0) {
+    form.branch = branches.value[0] ?? ''
+  }
 })
 
 const dateSlotStats = computed(() => {
@@ -222,7 +228,7 @@ const handleSubmit = async () => {
     errorMsg.value = t('booking.form.selectSlotFirst')
     return
   }
-  if (!form.name.trim() || !form.phone.trim()) {
+  if (!form.name.trim() || !form.phone.trim() || !form.branch) {
     errorMsg.value = t('booking.errors.required')
     return
   }
@@ -231,6 +237,7 @@ const handleSubmit = async () => {
   try {
     const createdBooking = await bookSlot({
       slotId: selectedSlot.value.id,
+      branch: form.branch,
       patientName: form.name,
       patientPhone: form.phone,
       consultationType: 'clinic',
@@ -241,13 +248,11 @@ const handleSubmit = async () => {
       id: createdBooking.id,
       name: form.name.trim(),
       phone: form.phone.trim(),
+      branch: form.branch,
       date: selectedSlot.value.slot_date,
       time: selectedSlot.value.start_time,
-      consultationType: 'clinic',
-      service: form.service.trim() || undefined,
       notes: form.notes.trim() || undefined,
     }
-    intakeForm.serviceInterest = form.service.trim() || ''
     intakeSaved.value = false
     intakeError.value = ''
 
@@ -256,7 +261,6 @@ const handleSubmit = async () => {
     selectedSlotId.value = ''
     form.name = ''
     form.phone = ''
-    form.service = ''
     form.notes = ''
     step.value = 1
   } catch (err: any) {
@@ -285,16 +289,16 @@ const handleSaveIntake = async () => {
           ? 'لا يوجد'
           : 'None'
 
-    const finalService =
-      intakeForm.serviceInterest === 'other'
-        ? intakeForm.otherService.trim() || (locale.value === 'ar' ? 'أخرى' : 'Other')
-        : intakeForm.serviceInterest || null
+    const finalProcedure =
+      intakeForm.procedureInterest === 'other'
+        ? intakeForm.otherProcedure.trim() || (locale.value === 'ar' ? 'أخرى' : 'Other')
+        : intakeForm.procedureInterest || null
 
     await updateBookingIntake({
       bookingId: bookingConfirmed.value.id,
       patientAge: intakeForm.age ? Number(intakeForm.age) : null,
-      serviceInterest: finalService,
-      painLevel: intakeForm.painLevel,
+      procedureInterest: finalProcedure,
+      previousProcedures: intakeForm.previousProcedures,
       chronicConditions: chronicText,
       preferredContact: intakeForm.preferredContact,
     })
@@ -315,9 +319,9 @@ const resetConfirmation = () => {
   intakeSaved.value = false
   intakeError.value = ''
   intakeForm.age = ''
-  intakeForm.serviceInterest = ''
-  intakeForm.otherService = ''
-  intakeForm.painLevel = 'none'
+  intakeForm.procedureInterest = ''
+  intakeForm.otherProcedure = ''
+  intakeForm.previousProcedures = 'no'
   intakeForm.hasChronic = 'no'
   intakeForm.chronicDetails = ''
   intakeForm.preferredContact = 'whatsapp'
@@ -332,14 +336,14 @@ const whatsappConfirmUrl = computed(() => {
   const b = bookingConfirmed.value
   const dateLabel = b ? formatDateLabel(b.date) : ''
   const timeLabel = b ? formatTime(b.time) : ''
-  const serviceText =
-    intakeForm.serviceInterest === 'other'
-      ? intakeForm.otherService
-      : intakeForm.serviceInterest || b?.service || ''
+  const procText =
+    intakeForm.procedureInterest === 'other'
+      ? intakeForm.otherProcedure
+      : intakeForm.procedureInterest || ''
   const text =
     locale.value === 'ar'
-      ? `مرحباً عيادة د. خالد الشقنقيري (دينتوريا كلينك)، قمت بحجز موعد في عيادة سموحة:\nالاسم: ${b?.name || ''}\nالهاتف: ${b?.phone || ''}\nالتاريخ: ${dateLabel}\nالموعد: ${timeLabel}${serviceText ? `\nالخدمة المطلوبة: ${serviceText}` : ''}\nأرغب في تأكيد الحجز.`
-      : `Hello Dr. Khaled El-Shakanqiri (Dentoria Clinic), I booked an appointment at Smouha Clinic:\nName: ${b?.name || ''}\nPhone: ${b?.phone || ''}\nDate: ${dateLabel}\nTime: ${timeLabel}${serviceText ? `\nRequested Service: ${serviceText}` : ''}\nI would like to confirm my booking.`
+      ? `مرحباً عيادة أ.د. خالد الشقنقيري، قمت بحجز موعد:\nالفرع: ${b?.branch || ''}\nالاسم: ${b?.name || ''}\nالهاتف: ${b?.phone || ''}\nالتاريخ: ${dateLabel}\nالموعد: ${timeLabel}${procText ? `\nالإجراء المطلوب: ${procText}` : ''}\nأرغب في تأكيد الحجز.`
+      : `Hello Prof. Dr. Khaled Al-Shaqanqiri Clinic, I booked an appointment:\nBranch: ${b?.branch || ''}\nName: ${b?.name || ''}\nPhone: ${b?.phone || ''}\nDate: ${dateLabel}\nTime: ${timeLabel}${procText ? `\nProcedure: ${procText}` : ''}\nI would like to confirm my booking.`
   return `https://wa.me/${num}?text=${encodeURIComponent(text)}`
 })
 </script>
@@ -359,7 +363,7 @@ const whatsappConfirmUrl = computed(() => {
         </p>
       </div>
 
-      <!-- Success State + Post-Booking Dental Intake Sheet + WhatsApp Confirmation -->
+      <!-- Success State + Aesthetic Intake Sheet + WhatsApp Confirmation -->
       <div
         v-if="bookingConfirmed"
         data-aos="zoom-in"
@@ -383,8 +387,8 @@ const whatsappConfirmUrl = computed(() => {
             <div class="mt-1 font-bold text-slate-900 dark:text-white">{{ bookingConfirmed.name }}</div>
           </div>
           <div>
-            <div class="text-xs text-slate-500 dark:text-slate-400">{{ $t('booking.form.phone') }}</div>
-            <div class="mt-1 font-bold text-slate-900 dark:text-white">{{ bookingConfirmed.phone }}</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400">{{ $t('booking.success.branch') }}</div>
+            <div class="mt-1 font-bold text-emerald-700 dark:text-emerald-400">{{ bookingConfirmed.branch }}</div>
           </div>
           <div>
             <div class="text-xs text-slate-500 dark:text-slate-400">{{ $t('booking.success.date') }}</div>
@@ -396,7 +400,7 @@ const whatsappConfirmUrl = computed(() => {
           </div>
         </div>
 
-        <!-- Final Step: WhatsApp Confirmation & Clinic Location -->
+        <!-- Final Step: WhatsApp Confirmation -->
         <div v-if="intakeSaved" class="mt-6 space-y-5">
           <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-center dark:border-emerald-800 dark:bg-emerald-950/40">
             <div class="text-base font-extrabold text-emerald-800 dark:text-emerald-300">
@@ -409,8 +413,8 @@ const whatsappConfirmUrl = computed(() => {
             <p class="mt-1.5 text-xs leading-relaxed text-emerald-700 dark:text-emerald-400 sm:text-sm">
               {{
                 locale === 'ar'
-                  ? 'اضغط على زر واتساب أدناه لإرسال تفاصيل موعدك لفريق الاستقبال في عيادة سموحة وتأكيد الحضور.'
-                  : 'Click the WhatsApp button below to send your appointment details to our Smouha reception team.'
+                  ? 'اضغط على زر واتساب أدناه لإرسال تفاصيل موعدك والفرع المختار لفريق الاستقبال وتأكيد الحضور.'
+                  : 'Click the WhatsApp button below to send your appointment and branch details to our reception team.'
               }}
             </p>
             <div class="mt-4 flex flex-wrap items-center justify-center gap-3">
@@ -448,7 +452,7 @@ const whatsappConfirmUrl = computed(() => {
           </div>
         </div>
 
-        <!-- Dental Intake Form Sheet -->
+        <!-- Aesthetic Intake Form Sheet -->
         <form
           v-else
           class="mt-6 rounded-2xl border border-emerald-200/80 bg-emerald-50/40 p-5 dark:border-emerald-900/60 dark:bg-slate-800/40 sm:p-6"
@@ -460,13 +464,13 @@ const whatsappConfirmUrl = computed(() => {
             </div>
             <div>
               <h4 class="text-base font-black text-slate-900 dark:text-white">
-                {{ locale === 'ar' ? 'بيانات طبية سريعة قبل الزيارة' : 'Quick Pre-Visit Dental Assessment' }}
+                {{ locale === 'ar' ? 'تقييم تجميلي سريع قبل الاستشارة' : 'Quick Pre-Visit Aesthetic Assessment' }}
               </h4>
               <p class="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
                 {{
                   locale === 'ar'
-                    ? 'تساعد هذه البيانات د. خالد في تجهيز الفحص المناسب وتقدير الوقت اللازم لجلستك.'
-                    : 'These details help Dr. Khaled prepare the appropriate examination for your visit.'
+                    ? 'تساعد هذه البيانات أ.د. خالد في تجهيز التقييم الأنسب لملامحك وبشرتك.'
+                    : 'These details help Prof. Dr. Khaled prepare the most tailored assessment for your skin and features.'
                 }}
               </p>
             </div>
@@ -484,60 +488,59 @@ const whatsappConfirmUrl = computed(() => {
               <input
                 v-model="intakeForm.age"
                 type="number"
-                min="3"
-                max="110"
-                placeholder="30"
+                min="18"
+                max="100"
+                placeholder="32"
                 class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-600 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
               />
             </div>
 
             <div>
               <label class="mb-1.5 block text-xs font-bold text-slate-700 dark:text-slate-300">
-                {{ locale === 'ar' ? 'هل يوجد ألم حالياً؟' : 'Current Pain Level?' }}
+                {{ locale === 'ar' ? 'هل سبق إجراء حقن أو خيوط؟' : 'Previous Injectables or Threads?' }}
               </label>
               <select
-                v-model="intakeForm.painLevel"
+                v-model="intakeForm.previousProcedures"
                 class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-600 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
               >
-                <option value="none">{{ locale === 'ar' ? 'لا يوجد ألم (فحص أو تجميل)' : 'No pain (Check-up / Cosmetic)' }}</option>
-                <option value="mild">{{ locale === 'ar' ? 'ألم خفيف أو حساسية' : 'Mild pain / sensitivity' }}</option>
-                <option value="severe">{{ locale === 'ar' ? 'ألم حاد أو طارئ' : 'Severe / urgent pain' }}</option>
+                <option value="no">{{ locale === 'ar' ? 'لا، هذه أول مرة' : 'No, first time' }}</option>
+                <option value="yes">{{ locale === 'ar' ? 'نعم، سبق لي ذلك' : 'Yes, previously done' }}</option>
               </select>
             </div>
           </div>
 
-          <!-- Service Interest -->
+          <!-- Procedure Interest -->
           <div class="mt-4">
             <label class="mb-1.5 block text-xs font-bold text-slate-700 dark:text-slate-300">
-              {{ locale === 'ar' ? 'السبب الرئيسي للزيارة' : 'Primary Reason for Visit' }}
+              {{ locale === 'ar' ? 'الإجراء التجميلي المطلوب' : 'Desired Aesthetic Procedure' }}
             </label>
             <select
-              v-model="intakeForm.serviceInterest"
+              v-model="intakeForm.procedureInterest"
               class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-600 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
             >
-              <option value="">{{ locale === 'ar' ? 'اختر التخصص أو الإجراء...' : 'Select service...' }}</option>
-              <option value="كشف وفحص دوري">{{ locale === 'ar' ? 'كشف وفحص دوري' : 'General Check-up' }}</option>
-              <option value="زراعة الأسنان">{{ locale === 'ar' ? 'زراعة الأسنان' : 'Dental Implants' }}</option>
-              <option value="علاج عصب وجذور">{{ locale === 'ar' ? 'علاج عصب وجذور' : 'Root Canal Therapy' }}</option>
-              <option value="تجميل وتبييض الأسنان">{{ locale === 'ar' ? 'تجميل وتبييض الأسنان' : 'Cosmetic & Whitening' }}</option>
-              <option value="تركيبات ثابتة أو متحركة">{{ locale === 'ar' ? 'تركيبات ثابتة أو متحركة' : 'Crowns & Bridges' }}</option>
-              <option value="تقويم الأسنان">{{ locale === 'ar' ? 'تقويم الأسنان' : 'Orthodontics' }}</option>
-              <option value="طب أسنان الأطفال">{{ locale === 'ar' ? 'طب أسنان الأطفال' : 'Pediatric Dentistry' }}</option>
+              <option value="">{{ locale === 'ar' ? 'اختر الإجراء أو الاستشارة...' : 'Select procedure...' }}</option>
+              <option value="الخيوط التجميلية لشد الوجه">{{ locale === 'ar' ? 'الخيوط التجميلية لشد الوجه' : 'Cosmetic Thread Lifts' }}</option>
+              <option value="حقن الفيلر التجميلي">{{ locale === 'ar' ? 'حقن الفيلر التجميلي' : 'Dermal Fillers' }}</option>
+              <option value="حقن البوتوكس">{{ locale === 'ar' ? 'حقن البوتوكس' : 'Botox Injections' }}</option>
+              <option value="إبر النضارة والسكين بوستر">{{ locale === 'ar' ? 'إبر النضارة والسكين بوستر' : 'Skin Boosters & Glow' }}</option>
+              <option value="نحت وتحديد الفك والذقن">{{ locale === 'ar' ? 'نحت وتحديد الفك والذقن' : 'Jawline & Chin Contouring' }}</option>
+              <option value="الميزوثيرابي والبلازما">{{ locale === 'ar' ? 'الميزوثيرابي والبلازما' : 'Mesotherapy & PRP' }}</option>
+              <option value="استشارة تجميلية شاملة">{{ locale === 'ar' ? 'استشارة تجميلية شاملة' : 'Comprehensive Aesthetic Consultation' }}</option>
               <option value="other">{{ locale === 'ar' ? 'أخرى' : 'Other' }}</option>
             </select>
             <input
-              v-if="intakeForm.serviceInterest === 'other'"
-              v-model="intakeForm.otherService"
+              v-if="intakeForm.procedureInterest === 'other'"
+              v-model="intakeForm.otherProcedure"
               type="text"
               :placeholder="locale === 'ar' ? 'اذكر الإجراء المطلوب...' : 'Specify your request...'"
               class="mt-2.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-600 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
             />
           </div>
 
-          <!-- Chronic Conditions / Allergies -->
+          <!-- Allergies / Chronic Conditions -->
           <div class="mt-4">
             <label class="mb-1.5 block text-xs font-bold text-slate-700 dark:text-slate-300">
-              {{ locale === 'ar' ? 'هل تعاني من أمراض مزمنة أو حساسية تجاه أدوية/تخدير؟' : 'Any chronic conditions or medication/anesthesia allergies?' }}
+              {{ locale === 'ar' ? 'هل يوجد حساسية تجاه مواد معينة أو أمراض مزمنة؟' : 'Any allergies or chronic medical conditions?' }}
             </label>
             <div class="grid grid-cols-2 gap-2.5">
               <button
@@ -569,7 +572,7 @@ const whatsappConfirmUrl = computed(() => {
               v-if="intakeForm.hasChronic === 'yes'"
               v-model="intakeForm.chronicDetails"
               type="text"
-              :placeholder="locale === 'ar' ? 'مثال: السكري، الضغط، حساسية البنسلين أو البنج...' : 'e.g. Diabetes, Hypertension, Allergy...'"
+              :placeholder="locale === 'ar' ? 'اذكر أي حساسية أو حالة صحية...' : 'Specify any allergy or condition...'"
               class="mt-2.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-600 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
             />
           </div>
@@ -810,7 +813,7 @@ const whatsappConfirmUrl = computed(() => {
               </div>
             </div>
 
-            <!-- STEP 3: PATIENT DETAILS & SUBMIT -->
+            <!-- STEP 3: PATIENT DETAILS & BRANCH -->
             <form v-else key="step-3" class="space-y-5" @submit.prevent="handleSubmit">
               <div class="flex flex-wrap items-center justify-between gap-3">
                 <button
@@ -835,6 +838,20 @@ const whatsappConfirmUrl = computed(() => {
               <div v-if="errorMsg" class="flex items-start gap-2 rounded-xl bg-red-50 p-3 text-xs font-semibold text-red-700 ring-1 ring-red-200 dark:bg-red-950/50 dark:text-red-300 dark:ring-red-800">
                 <AlertCircle class="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{{ errorMsg }}</span>
+              </div>
+
+              <div>
+                <label class="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-300">
+                  <MapPin class="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
+                  <span>{{ $t('booking.form.branch') }} *</span>
+                </label>
+                <select
+                  v-model="form.branch"
+                  required
+                  class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-900 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-600/15 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                >
+                  <option v-for="b in branches" :key="b" :value="b">{{ b }}</option>
+                </select>
               </div>
 
               <div class="grid gap-4 sm:grid-cols-2">

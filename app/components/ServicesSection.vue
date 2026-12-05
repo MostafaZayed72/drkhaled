@@ -1,24 +1,24 @@
 <script setup lang="ts">
 import {
-  ShieldCheck,
+  Wand2,
+  Syringe,
   Sparkles,
-  Activity,
-  Layers,
-  Sun,
-  SlidersHorizontal,
-  HeartHandshake,
+  Droplets,
+  Gem,
+  HeartPulse,
+  ClipboardCheck,
 } from 'lucide-vue-next'
 
 const { tm, rt } = useI18n()
 
 const icons = [
-  ShieldCheck,
+  Wand2,
+  Syringe,
   Sparkles,
-  Activity,
-  Layers,
-  Sun,
-  SlidersHorizontal,
-  HeartHandshake,
+  Droplets,
+  Gem,
+  HeartPulse,
+  ClipboardCheck,
 ]
 
 const services = computed(() => {

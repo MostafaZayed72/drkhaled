@@ -1,17 +1,16 @@
 <script setup lang="ts">
-import { CalendarCheck, Sparkles, MapPin, ArrowDown, ShieldCheck } from 'lucide-vue-next'
+import { CalendarCheck, Sparkles, MapPin, ArrowDown, Award } from 'lucide-vue-next'
 
-const config = useRuntimeConfig()
 const localePath = useLocalePath()
 const imgError = ref(false)
-const clinicImage = '/images/hero-clinic.jpg'
+const doctorImage = '/images/hero-doctor.jpg'
 </script>
 
 <template>
   <section class="relative overflow-hidden bg-gradient-to-b from-emerald-50/70 via-white to-white py-14 transition-colors dark:from-slate-900 dark:via-slate-950 dark:to-slate-950 sm:py-20 lg:py-24">
     <!-- Subtle decorative blobs -->
     <div class="pointer-events-none absolute -top-24 start-1/4 h-72 w-72 rounded-full bg-emerald-200/35 blur-3xl dark:bg-emerald-900/20"></div>
-    <div class="pointer-events-none absolute bottom-0 end-1/4 h-72 w-72 rounded-full bg-teal-100/40 blur-3xl dark:bg-teal-900/15"></div>
+    <div class="pointer-events-none absolute bottom-0 end-1/4 h-72 w-72 rounded-full bg-amber-100/40 blur-3xl dark:bg-amber-900/10"></div>
 
     <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <div class="grid items-center gap-12 lg:grid-cols-12">
@@ -59,48 +58,45 @@ const clinicImage = '/images/hero-clinic.jpg'
               <div class="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400 sm:text-sm">{{ $t('hero.stat2Label') }}</div>
             </div>
             <div>
-              <div class="text-xl font-black text-emerald-700 dark:text-emerald-400 sm:text-2xl">{{ $t('hero.stat3Value') }}</div>
+              <div class="text-base font-black text-emerald-700 dark:text-emerald-400 sm:text-xl">{{ $t('hero.stat3Value') }}</div>
               <div class="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400 sm:text-sm">{{ $t('hero.stat3Label') }}</div>
             </div>
           </div>
         </div>
 
-        <!-- Clinic Profile Card -->
+        <!-- Doctor Profile Card -->
         <div class="lg:col-span-5" data-aos="fade-up" data-aos-delay="120">
           <div class="relative mx-auto max-w-md rounded-3xl bg-white p-5 shadow-xl shadow-emerald-950/5 ring-1 ring-slate-200/80 dark:bg-slate-900 dark:ring-slate-800 sm:p-6">
-            <div class="relative aspect-[4/3] overflow-hidden rounded-2xl bg-emerald-50 dark:bg-slate-800">
+            <div class="relative aspect-[4/4] overflow-hidden rounded-2xl bg-emerald-50 dark:bg-slate-800">
               <img
                 v-if="!imgError"
-                :src="clinicImage"
-                :alt="$t('brand.clinic')"
-                class="h-full w-full object-cover"
+                :src="doctorImage"
+                :alt="$t('brand.name')"
+                class="h-full w-full object-cover object-top"
                 @error="imgError = true"
               />
               <div v-else class="flex h-full flex-col items-center justify-center p-8 text-center text-slate-700 dark:text-white">
                 <div class="flex h-20 w-20 items-center justify-center rounded-full bg-emerald-100 ring-2 ring-emerald-200">
-                  <ShieldCheck class="h-10 w-10 text-emerald-700" />
+                  <Award class="h-10 w-10 text-emerald-700" />
                 </div>
                 <div class="mt-4 text-xl font-black">{{ $t('brand.name') }}</div>
-                <div class="mt-1 text-sm font-medium text-emerald-700">{{ $t('brand.clinic') }}</div>
+                <div class="mt-1 text-sm font-medium text-emerald-700">{{ $t('brand.title') }}</div>
               </div>
             </div>
 
             <div class="mt-5">
               <h2 class="text-lg font-extrabold text-emerald-800 dark:text-white">{{ $t('brand.name') }}</h2>
               <p class="text-xs font-bold text-[#D4942A]">{{ $t('hero.cardSubtitle') }}</p>
-              <p class="mt-2.5 flex items-start gap-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:text-sm">
-                <MapPin class="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400" />
-                <span>{{ $t('hero.cardBio') }}</span>
+              <p class="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:text-sm">
+                {{ $t('hero.cardBio') }}
               </p>
-              <a
-                :href="config.public.mapsUrl"
-                target="_blank"
-                rel="noopener noreferrer"
+              <NuxtLink
+                :to="localePath('/#contact')"
                 class="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 underline-offset-4 hover:underline dark:text-emerald-400"
               >
                 <MapPin class="h-3.5 w-3.5" />
-                <span>{{ $t('contact.openMap') }}</span>
-              </a>
+                <span>{{ $t('contact.branchesTitle') }}</span>
+              </NuxtLink>
             </div>
           </div>
         </div>

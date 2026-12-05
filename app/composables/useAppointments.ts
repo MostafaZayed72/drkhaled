@@ -5,8 +5,8 @@ import type {
   PreferredContactMethod,
 } from '~/types/database'
 
-const STORAGE_BOOKINGS_KEY = 'drkhaled_bookings_v1'
-const STORAGE_BOOKED_SLOTS_KEY = 'drkhaled_booked_slot_ids_v1'
+const STORAGE_BOOKINGS_KEY = 'drkhaled_aesthetic_bookings_v1'
+const STORAGE_BOOKED_SLOTS_KEY = 'drkhaled_aesthetic_booked_slot_ids_v1'
 
 const CLINIC_DAILY_SLOTS = [
   { start_time: '14:00', end_time: '14:45' },
@@ -63,11 +63,9 @@ function generateUpcomingClinicSlots(daysCount = 30): AppointmentSlot[] {
   const slots: AppointmentSlot[] = []
   const now = new Date()
 
-  // Start from tomorrow (i = 1) through daysCount
   for (let i = 1; i <= daysCount; i++) {
     const d = new Date(now)
     d.setDate(now.getDate() + i)
-    // 5 = Friday (Day off)
     if (d.getDay() === 5) continue
 
     const yyyy = d.getFullYear()
@@ -100,13 +98,13 @@ export function useAppointments() {
 
   const bookSlot = async (payload: {
     slotId: string
+    branch: string
     patientName: string
     patientPhone: string
     patientEmail?: string
     consultationType: ConsultationType
     notes?: string
   }): Promise<Booking> => {
-    // Simulate slight async delay for smooth UX
     await new Promise((resolve) => setTimeout(resolve, 350))
 
     const bookedIds = getBookedSlotIds()
@@ -120,6 +118,7 @@ export function useAppointments() {
     const newBooking: Booking = {
       id: `bk-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       slot_id: payload.slotId,
+      branch: payload.branch,
       patient_name: payload.patientName.trim(),
       patient_phone: payload.patientPhone.trim(),
       patient_email: payload.patientEmail || null,
@@ -139,8 +138,8 @@ export function useAppointments() {
   const updateBookingIntake = async (payload: {
     bookingId: string
     patientAge?: number | null
-    serviceInterest?: string | null
-    painLevel?: string | null
+    procedureInterest?: string | null
+    previousProcedures?: string | null
     chronicConditions?: string | null
     preferredContact?: PreferredContactMethod | null
   }): Promise<Booking> => {
@@ -155,8 +154,8 @@ export function useAppointments() {
     const updated: Booking = {
       ...bookings[idx],
       patient_age: payload.patientAge ?? null,
-      service_interest: payload.serviceInterest ?? null,
-      pain_level: payload.painLevel ?? null,
+      procedure_interest: payload.procedureInterest ?? null,
+      previous_procedures: payload.previousProcedures ?? null,
       chronic_conditions: payload.chronicConditions ?? null,
       preferred_contact: payload.preferredContact ?? null,
     }

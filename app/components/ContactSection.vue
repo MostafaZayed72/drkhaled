@@ -1,7 +1,13 @@
 <script setup lang="ts">
-import { MapPin, Clock, Phone, ExternalLink, MessageCircle } from 'lucide-vue-next'
+import { MapPin, Clock, Phone, ExternalLink, MessageCircle, Building2 } from 'lucide-vue-next'
 
 const config = useRuntimeConfig()
+const { tm, rt } = useI18n()
+
+const branches = computed(() => {
+  const raw = tm('contact.branchesList') as unknown[]
+  return Array.isArray(raw) ? raw.map((b) => rt(b as any)) : []
+})
 
 const phoneNumbers = [
   '01286452780',
@@ -32,8 +38,31 @@ const whatsappUrl = computed(() => {
         </p>
       </div>
 
-      <div class="mt-12 grid gap-6 lg:grid-cols-12">
-        <!-- Address & Working Hours -->
+      <!-- 8 Branches Grid -->
+      <div class="mt-10 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-900 dark:ring-slate-800 sm:p-8" data-aos="fade-up">
+        <div class="flex items-center gap-3">
+          <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400">
+            <Building2 class="h-5 w-5" />
+          </div>
+          <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">
+            {{ $t('contact.branchesTitle') }}
+          </h3>
+        </div>
+
+        <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div
+            v-for="branch in branches"
+            :key="branch"
+            class="flex items-center gap-2.5 rounded-2xl border border-emerald-200/70 bg-emerald-50/50 px-4 py-3 text-sm font-bold text-emerald-900 dark:border-emerald-800/60 dark:bg-emerald-950/30 dark:text-emerald-200"
+          >
+            <MapPin class="h-4 w-4 shrink-0 text-[#D4942A]" />
+            <span>{{ branch }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 grid gap-6 lg:grid-cols-12">
+        <!-- Smouha Alexandria Address & Working Hours -->
         <div class="lg:col-span-6 space-y-5" data-aos="fade-up">
           <div class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-900 dark:ring-slate-800 sm:p-8">
             <div class="flex items-start gap-4">
@@ -42,7 +71,7 @@ const whatsappUrl = computed(() => {
               </div>
               <div>
                 <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">
-                  {{ $t('contact.addressTitle') }}
+                  {{ $t('contact.smouhaTitle') }}
                 </h3>
                 <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:text-base">
                   {{ $t('contact.addressText') }}
@@ -90,7 +119,7 @@ const whatsappUrl = computed(() => {
                   {{ $t('contact.phonesTitle') }}
                 </h3>
                 <p class="text-xs font-medium text-slate-500 dark:text-slate-400">
-                  {{ $t('brand.clinic') }} — {{ $t('brand.name') }}
+                  {{ $t('brand.name') }} — {{ $t('brand.title') }}
                 </p>
               </div>
             </div>

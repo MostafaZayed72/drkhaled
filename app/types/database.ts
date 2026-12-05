@@ -16,14 +16,15 @@ export interface AppointmentSlot {
 export interface Booking {
   id: string
   slot_id: string
+  branch: string
   patient_name: string
   patient_phone: string
   patient_email: string | null
   consultation_type: ConsultationType
   notes: string | null
   patient_age?: number | null
-  service_interest?: string | null
-  pain_level?: string | null
+  procedure_interest?: string | null
+  previous_procedures?: string | null
   chronic_conditions?: string | null
   preferred_contact?: PreferredContactMethod | null
   status: BookingStatus

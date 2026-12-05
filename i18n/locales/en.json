@@ -1,89 +1,90 @@
 {
   "brand": {
-    "name": "Dr. Khaled El-Shakanqiri",
-    "clinic": "Dentoria Clinic",
-    "title": "Dental & Cosmetic Dentistry",
-    "tagline": "Comprehensive dental care for a healthy, confident smile using modern digital dentistry in Smouha"
+    "name": "Prof. Dr. Khaled Al-Shaqanqiri",
+    "clinic": "Aesthetic Medicine",
+    "title": "Injectables & Cosmetic Threads",
+    "tagline": "25 years of experience in aesthetic injections, cosmetic threads, and non-surgical procedures in Egypt, the Gulf, and Italy"
   },
   "nav": {
     "home": "Home",
-    "about": "About",
-    "services": "Services",
+    "about": "About Doctor",
+    "services": "Procedures",
     "booking": "Book Now",
-    "contact": "Location & Contact",
+    "contact": "Branches & Contact",
     "blog": "Articles",
-    "bookNow": "Book Appointment"
+    "bookNow": "Book Consultation"
   },
   "hero": {
-    "badge": "Dentoria Clinic — Smouha Dental Center",
-    "heading": "Your healthy smile starts with precise care and painless modern dentistry",
-    "subheading": "At Dentoria Clinic, supervised by Dr. Khaled El-Shakanqiri, we combine clinical precision with the latest dental technology to deliver a comfortable, safe experience for you and your family.",
-    "ctaPrimary": "Book Clinic Appointment",
-    "ctaSecondary": "Explore Services",
-    "stat1Label": "Strict Sterilization",
-    "stat1Value": "100%",
-    "stat2Label": "All Dental Specialties",
-    "stat2Value": "Full Care",
-    "stat3Label": "Painless Procedures",
-    "stat3Value": "Modern Tech",
-    "cardSubtitle": "Dentoria Clinic — Smouha, Alexandria",
-    "cardBio": "7 Bahaa El-Din El-Ghoury St., off Fawzy Moaz (National Bank corner), 1st Floor above Dr. Mostafa Pharmacy, in front of Qasr Abdeen Bakery."
+    "badge": "25 Years Experience in Egypt, Gulf & Italy",
+    "heading": "Natural, refined beauty guided by 25 years of international aesthetic expertise",
+    "subheading": "Supervised by Prof. Dr. Khaled Al-Shaqanqiri, offering advanced aesthetic injections, cosmetic thread lifts, and comprehensive non-surgical aesthetic procedures with the highest medical safety standards.",
+    "ctaPrimary": "Book Your Appointment",
+    "ctaSecondary": "Explore Procedures",
+    "stat1Label": "Years Experience",
+    "stat1Value": "25+",
+    "stat2Label": "Branches in Egypt",
+    "stat2Value": "8 Branches",
+    "stat3Label": "International Practice",
+    "stat3Value": "Egypt · Gulf · Italy",
+    "cardSubtitle": "Professor of Aesthetic Medicine — Egypt, Gulf & Italy",
+    "cardBio": "Specialized in dermal fillers, Botox, non-surgical cosmetic thread lifts, skin boosters, and facial contouring."
   },
   "about": {
-    "badge": "About Dr. Khaled El-Shakanqiri",
-    "title": "Excellence in Dental Care in the Heart of Smouha",
-    "description": "Committed to delivering the highest clinical quality and patient comfort in a fully sterilized, modern environment.",
+    "badge": "About Prof. Dr. Khaled Al-Shaqanqiri",
+    "title": "Over 25 Years of International Excellence in Aesthetic Medicine",
+    "description": "Extensive clinical and academic expertise across Egypt, the Gulf region, and Italy for natural, safe aesthetic outcomes.",
     "bioParagraphs": [
-      "Dentoria Clinic was established under the supervision of Dr. Khaled El-Shakanqiri as an integrated dental and cosmetic care center in Smouha, Alexandria, combining accurate diagnostics with modern digital dentistry.",
-      "During every visit, we take time to listen carefully, explain treatment options transparently, and follow strict international infection-control and sterilization protocols.",
-      "Whether you need dental implants, painless root canal therapy, cosmetic veneers, or routine family check-ups, your comfort and smile health always come first."
+      "Prof. Dr. Khaled Al-Shaqanqiri is a renowned specialist in non-surgical aesthetic medicine with over 25 years of clinical experience across Egypt, the Gulf, and Italy, specializing in precision injectables and modern cosmetic threads.",
+      "His clinical philosophy is built on precise anatomical assessment for each patient to achieve harmonious, natural facial rejuvenation without exaggeration, using only globally certified products.",
+      "For convenient access across Egypt, Prof. Dr. Khaled Al-Shaqanqiri welcomes patients across 8 premier branches: Heliopolis, New Cairo (5th Settlement), Mohandessin, Sheikh Zayed, Madinaty, Nasr City, Shebin El-Kom, and Alexandria (Smouha)."
     ],
     "points": [
-      "Strict international sterilization protocols and individually sealed instruments.",
-      "Accurate digital diagnostics and transparent treatment planning before starting.",
-      "Modern pain-management techniques for calm, comfortable dental visits.",
-      "Prime, accessible location in Smouha with a welcoming reception team."
+      "Over 25 years of documented international experience in Egypt, the Gulf, and Italy.",
+      "Globally certified, authentic dermal fillers, Botox, and cosmetic threads.",
+      "Individualized facial assessment designed to preserve natural expressions.",
+      "Accessible care across 8 well-equipped branches in Greater Cairo, Delta, and Alexandria."
     ]
   },
   "services": {
-    "badge": "Medical Services",
-    "title": "Comprehensive Dental Specialties for Every Smile",
-    "subtitle": "A full spectrum of restorative, surgical, and cosmetic dental treatments delivered with precision.",
+    "badge": "Aesthetic Services",
+    "title": "Comprehensive Aesthetic Procedures with Global Standards",
+    "subtitle": "A full spectrum of non-surgical aesthetic treatments designed to enhance your natural harmony.",
     "items": [
       {
-        "title": "Dental Implants",
-        "desc": "Permanent replacement of missing teeth using world-class titanium implants for natural function and aesthetics."
+        "title": "Cosmetic Thread Lifts",
+        "desc": "Non-surgical face, neck, and brow lifting using advanced medical threads that stimulate natural collagen."
       },
       {
-        "title": "Cosmetic Dentistry & Hollywood Smile",
-        "desc": "Custom porcelain veneers, lumineers, and digital smile design crafted for a natural, harmonious look."
+        "title": "Dermal Fillers",
+        "desc": "Precision volume restoration and contouring for lips, cheeks, under-eye hollows, and nasolabial folds."
       },
       {
-        "title": "Root Canal Therapy",
-        "desc": "Precision endodontic treatment in minimal visits using modern rotary and pain-free techniques."
+        "title": "Botox Injections",
+        "desc": "Smoothing dynamic forehead and eye-area lines while maintaining natural expression, plus hyperhidrosis care."
       },
       {
-        "title": "Crowns & Bridges",
-        "desc": "High-strength Zirconia and E-max restorations designed to match your natural teeth seamlessly."
+        "title": "Skin Boosters & Glow",
+        "desc": "Deep dermal hydration and biorevitalization to boost collagen, elasticity, and radiant skin texture."
       },
       {
-        "title": "Teeth Whitening & Scaling",
-        "desc": "Gentle ultrasonic plaque removal and enamel-safe laser whitening for a brighter smile."
+        "title": "Jawline & Chin Contouring",
+        "desc": "Defined facial profile and balanced jawline sculpting using advanced multi-plane injection techniques."
       },
       {
-        "title": "Orthodontics",
-        "desc": "Metal and clear aligner solutions to correct alignment and bite harmony for teens and adults."
+        "title": "Mesotherapy & PRP",
+        "desc": "Targeted cellular rejuvenation for skin vitality, dark circles, and hair follicle strengthening."
       },
       {
-        "title": "Pediatric Dentistry",
-        "desc": "Gentle, reassuring dental care for children to protect baby and permanent teeth without fear."
+        "title": "Specialized Aesthetic Consultations",
+        "desc": "Comprehensive facial evaluation and customized treatment planning tailored to your skin and goals."
       }
     ]
   },
   "booking": {
     "badge": "Online Booking",
-    "title": "Book Your Clinic Appointment Easily",
-    "subtitle": "Select an available date and time slot at our Smouha clinic. Once confirmed, the slot is automatically reserved.",
+    "title": "Book Your Appointment at the Nearest Branch",
+    "subtitle": "Choose your preferred branch, date, and available time slot. Once confirmed, the slot is automatically reserved.",
+    "selectBranch": "Select Branch",
     "selectDate": "1. Select Date",
     "selectTime": "2. Select Available Time",
     "patientDetails": "3. Your Details",
@@ -101,42 +102,53 @@
       "namePlaceholder": "Enter your full name",
       "phone": "Mobile Number (WhatsApp)",
       "phonePlaceholder": "e.g. 01286452780",
-      "service": "Requested Service (Optional)",
+      "branch": "Preferred Branch",
       "notes": "Additional Notes (Optional)",
-      "notesPlaceholder": "Any acute pain or details you would like to share?",
+      "notesPlaceholder": "Mention the aesthetic procedure you are interested in...",
       "submit": "Confirm Appointment",
       "submitting": "Confirming...",
       "selectSlotFirst": "Please select an available slot first."
     },
     "errors": {
-      "required": "Please enter your name and mobile number.",
+      "required": "Please enter your name, mobile number, and select a branch.",
       "alreadyBooked": "Sorry, this slot was just booked. Please select another time.",
       "generic": "An unexpected error occurred. Please try again."
     },
     "success": {
       "title": "Your Appointment is Booked!",
-      "subtitle": "Please complete the quick dental assessment below or confirm directly via WhatsApp.",
+      "subtitle": "Please complete the quick assessment below or confirm directly via WhatsApp.",
       "date": "Date",
       "time": "Time",
-      "type": "Visit Type",
+      "branch": "Branch",
       "bookAnother": "Book Another Appointment"
     }
   },
   "contact": {
-    "badge": "Location & Contact",
-    "title": "Visit Us at Smouha Clinic — Dentoria Clinic",
-    "subtitle": "We are happy to welcome you and answer your inquiries throughout the week.",
-    "addressTitle": "Clinic Address",
+    "badge": "Branches & Contact",
+    "title": "Prof. Dr. Khaled Al-Shaqanqiri Branches in Egypt",
+    "subtitle": "Choose the branch closest to you and reach out for appointments and inquiries.",
+    "branchesTitle": "Our 8 Branches",
+    "branchesList": [
+      "Heliopolis",
+      "New Cairo (5th Settlement)",
+      "Mohandessin",
+      "Sheikh Zayed",
+      "Madinaty",
+      "Nasr City",
+      "Shebin El-Kom",
+      "Alexandria (Smouha)"
+    ],
+    "smouhaTitle": "Alexandria Branch — Smouha Address",
     "addressText": "7 Bahaa El-Din El-Ghoury St., off Fawzy Moaz (National Bank at the corner), Dentoria Clinic, 1st Floor above Dr. Mostafa Pharmacy, in front of Qasr Abdeen Bakery, Smouha, Alexandria.",
     "hoursTitle": "Working Hours",
     "hoursText": "Saturday to Thursday: 2:00 PM – 10:00 PM (Friday Closed).",
     "phonesTitle": "Direct Contact Numbers",
-    "openMap": "Open Location on Google Maps"
+    "openMap": "Open Smouha Location on Maps"
   },
   "blog": {
-    "badge": "Patient Education",
-    "title": "Dental Health Articles & Tips",
-    "subtitle": "Trusted, easy-to-read guidance to keep your teeth, gums, and smile healthy.",
+    "badge": "Aesthetic Education",
+    "title": "Aesthetic Medicine Articles & Tips",
+    "subtitle": "Evidence-based insights on injectables, cosmetic threads, and skin rejuvenation.",
     "readMore": "Read Article",
     "allPosts": "All Articles",
     "backToBlog": "Back to Articles",
@@ -144,18 +156,18 @@
     "searchPlaceholder": "Search articles...",
     "allCategories": "All",
     "empty": "No matching articles found.",
-    "ctaTitle": "Need a Dental Check-Up or Consultation?",
-    "ctaDesc": "Book your appointment now at Dr. Khaled El-Shakanqiri's Dentoria Clinic in Smouha.",
-    "ctaButton": "Book Clinic Appointment",
+    "ctaTitle": "Looking for a Personalized Aesthetic Consultation?",
+    "ctaDesc": "Book your appointment with Prof. Dr. Khaled Al-Shaqanqiri at the branch nearest to you.",
+    "ctaButton": "Book Your Consultation",
     "relatedTitle": "Related Articles"
   },
   "footer": {
-    "about": "Dr. Khaled El-Shakanqiri (Dentoria Clinic) — Comprehensive dental, surgical & cosmetic care in Smouha, Alexandria.",
+    "about": "Prof. Dr. Khaled Al-Shaqanqiri — 25 years of experience in aesthetic injections, cosmetic threads, and non-surgical aesthetics across Egypt, the Gulf, and Italy.",
     "quickLinks": "Quick Links",
     "contact": "Contact Us",
     "whatsappChat": "Chat on WhatsApp",
     "followUs": "Official Facebook Page",
-    "rights": "All rights reserved — Dr. Khaled El-Shakanqiri (Dentoria Clinic)"
+    "rights": "All rights reserved — Prof. Dr. Khaled Al-Shaqanqiri"
   },
   "floating": {
     "book": "Book Now",

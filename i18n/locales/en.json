@@ -1,0 +1,165 @@
+{
+  "brand": {
+    "name": "Dr. Khaled El-Shakanqiri",
+    "clinic": "Dentoria Clinic",
+    "title": "Dental & Cosmetic Dentistry",
+    "tagline": "Comprehensive dental care for a healthy, confident smile using modern digital dentistry in Smouha"
+  },
+  "nav": {
+    "home": "Home",
+    "about": "About",
+    "services": "Services",
+    "booking": "Book Now",
+    "contact": "Location & Contact",
+    "blog": "Articles",
+    "bookNow": "Book Appointment"
+  },
+  "hero": {
+    "badge": "Dentoria Clinic — Smouha Dental Center",
+    "heading": "Your healthy smile starts with precise care and painless modern dentistry",
+    "subheading": "At Dentoria Clinic, supervised by Dr. Khaled El-Shakanqiri, we combine clinical precision with the latest dental technology to deliver a comfortable, safe experience for you and your family.",
+    "ctaPrimary": "Book Clinic Appointment",
+    "ctaSecondary": "Explore Services",
+    "stat1Label": "Strict Sterilization",
+    "stat1Value": "100%",
+    "stat2Label": "All Dental Specialties",
+    "stat2Value": "Full Care",
+    "stat3Label": "Painless Procedures",
+    "stat3Value": "Modern Tech",
+    "cardSubtitle": "Dentoria Clinic — Smouha, Alexandria",
+    "cardBio": "7 Bahaa El-Din El-Ghoury St., off Fawzy Moaz (National Bank corner), 1st Floor above Dr. Mostafa Pharmacy, in front of Qasr Abdeen Bakery."
+  },
+  "about": {
+    "badge": "About Dr. Khaled El-Shakanqiri",
+    "title": "Excellence in Dental Care in the Heart of Smouha",
+    "description": "Committed to delivering the highest clinical quality and patient comfort in a fully sterilized, modern environment.",
+    "bioParagraphs": [
+      "Dentoria Clinic was established under the supervision of Dr. Khaled El-Shakanqiri as an integrated dental and cosmetic care center in Smouha, Alexandria, combining accurate diagnostics with modern digital dentistry.",
+      "During every visit, we take time to listen carefully, explain treatment options transparently, and follow strict international infection-control and sterilization protocols.",
+      "Whether you need dental implants, painless root canal therapy, cosmetic veneers, or routine family check-ups, your comfort and smile health always come first."
+    ],
+    "points": [
+      "Strict international sterilization protocols and individually sealed instruments.",
+      "Accurate digital diagnostics and transparent treatment planning before starting.",
+      "Modern pain-management techniques for calm, comfortable dental visits.",
+      "Prime, accessible location in Smouha with a welcoming reception team."
+    ]
+  },
+  "services": {
+    "badge": "Medical Services",
+    "title": "Comprehensive Dental Specialties for Every Smile",
+    "subtitle": "A full spectrum of restorative, surgical, and cosmetic dental treatments delivered with precision.",
+    "items": [
+      {
+        "title": "Dental Implants",
+        "desc": "Permanent replacement of missing teeth using world-class titanium implants for natural function and aesthetics."
+      },
+      {
+        "title": "Cosmetic Dentistry & Hollywood Smile",
+        "desc": "Custom porcelain veneers, lumineers, and digital smile design crafted for a natural, harmonious look."
+      },
+      {
+        "title": "Root Canal Therapy",
+        "desc": "Precision endodontic treatment in minimal visits using modern rotary and pain-free techniques."
+      },
+      {
+        "title": "Crowns & Bridges",
+        "desc": "High-strength Zirconia and E-max restorations designed to match your natural teeth seamlessly."
+      },
+      {
+        "title": "Teeth Whitening & Scaling",
+        "desc": "Gentle ultrasonic plaque removal and enamel-safe laser whitening for a brighter smile."
+      },
+      {
+        "title": "Orthodontics",
+        "desc": "Metal and clear aligner solutions to correct alignment and bite harmony for teens and adults."
+      },
+      {
+        "title": "Pediatric Dentistry",
+        "desc": "Gentle, reassuring dental care for children to protect baby and permanent teeth without fear."
+      }
+    ]
+  },
+  "booking": {
+    "badge": "Online Booking",
+    "title": "Book Your Clinic Appointment Easily",
+    "subtitle": "Select an available date and time slot at our Smouha clinic. Once confirmed, the slot is automatically reserved.",
+    "selectDate": "1. Select Date",
+    "selectTime": "2. Select Available Time",
+    "patientDetails": "3. Your Details",
+    "stepDate": "Date",
+    "stepTime": "Time",
+    "stepDetails": "Details",
+    "back": "Back",
+    "available": "Available",
+    "booked": "Booked",
+    "clinic": "In-Clinic",
+    "noSlotsTitle": "No slots available right now",
+    "noSlotsDesc": "Please call us or message us on WhatsApp to book the nearest available slot.",
+    "form": {
+      "name": "Full Name",
+      "namePlaceholder": "Enter your full name",
+      "phone": "Mobile Number (WhatsApp)",
+      "phonePlaceholder": "e.g. 01286452780",
+      "service": "Requested Service (Optional)",
+      "notes": "Additional Notes (Optional)",
+      "notesPlaceholder": "Any acute pain or details you would like to share?",
+      "submit": "Confirm Appointment",
+      "submitting": "Confirming...",
+      "selectSlotFirst": "Please select an available slot first."
+    },
+    "errors": {
+      "required": "Please enter your name and mobile number.",
+      "alreadyBooked": "Sorry, this slot was just booked. Please select another time.",
+      "generic": "An unexpected error occurred. Please try again."
+    },
+    "success": {
+      "title": "Your Appointment is Booked!",
+      "subtitle": "Please complete the quick dental assessment below or confirm directly via WhatsApp.",
+      "date": "Date",
+      "time": "Time",
+      "type": "Visit Type",
+      "bookAnother": "Book Another Appointment"
+    }
+  },
+  "contact": {
+    "badge": "Location & Contact",
+    "title": "Visit Us at Smouha Clinic — Dentoria Clinic",
+    "subtitle": "We are happy to welcome you and answer your inquiries throughout the week.",
+    "addressTitle": "Clinic Address",
+    "addressText": "7 Bahaa El-Din El-Ghoury St., off Fawzy Moaz (National Bank at the corner), Dentoria Clinic, 1st Floor above Dr. Mostafa Pharmacy, in front of Qasr Abdeen Bakery, Smouha, Alexandria.",
+    "hoursTitle": "Working Hours",
+    "hoursText": "Saturday to Thursday: 2:00 PM – 10:00 PM (Friday Closed).",
+    "phonesTitle": "Direct Contact Numbers",
+    "openMap": "Open Location on Google Maps"
+  },
+  "blog": {
+    "badge": "Patient Education",
+    "title": "Dental Health Articles & Tips",
+    "subtitle": "Trusted, easy-to-read guidance to keep your teeth, gums, and smile healthy.",
+    "readMore": "Read Article",
+    "allPosts": "All Articles",
+    "backToBlog": "Back to Articles",
+    "publishedAt": "Published on",
+    "searchPlaceholder": "Search articles...",
+    "allCategories": "All",
+    "empty": "No matching articles found.",
+    "ctaTitle": "Need a Dental Check-Up or Consultation?",
+    "ctaDesc": "Book your appointment now at Dr. Khaled El-Shakanqiri's Dentoria Clinic in Smouha.",
+    "ctaButton": "Book Clinic Appointment",
+    "relatedTitle": "Related Articles"
+  },
+  "footer": {
+    "about": "Dr. Khaled El-Shakanqiri (Dentoria Clinic) — Comprehensive dental, surgical & cosmetic care in Smouha, Alexandria.",
+    "quickLinks": "Quick Links",
+    "contact": "Contact Us",
+    "whatsappChat": "Chat on WhatsApp",
+    "followUs": "Official Facebook Page",
+    "rights": "All rights reserved — Dr. Khaled El-Shakanqiri (Dentoria Clinic)"
+  },
+  "floating": {
+    "book": "Book Now",
+    "whatsapp": "Clinic WhatsApp",
+    "scrollTop": "Back to Top"
+  }
+}

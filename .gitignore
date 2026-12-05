@@ -1,0 +1,11 @@
+# Dependencies & Nuxt build artifacts
+node_modules
+.nuxt
+.output
+.data
+dist
+
+# Environment files
+.env
+.env.*
+!.env.example

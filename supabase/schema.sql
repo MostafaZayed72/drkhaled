@@ -3,6 +3,8 @@
 -- Supabase PostgreSQL Schema, RLS Policies, Admin RPCs & Atomic Booking
 -- ============================================================================
 
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
 -- 1. Appointment Slots Table
 CREATE TABLE IF NOT EXISTS public.appointment_slots (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -560,3 +562,170 @@ BEGIN
     END IF;
   END LOOP;
 END $$;
+
+-- ============================================================================
+-- Dashboard Users & Role-Based Access Control (RBAC)
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS public.dashboard_users (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  username TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  full_name TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'receptionist' CHECK (role IN ('admin', 'receptionist', 'editor')),
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE public.dashboard_users ENABLE ROW LEVEL SECURITY;
+
+-- Seed Main Super Admin: Drkhaled / Drkhaled2027
+INSERT INTO public.dashboard_users (username, password_hash, full_name, role, is_active)
+VALUES (
+  'Drkhaled',
+  crypt('Drkhaled2027', gen_salt('bf')),
+  'أ.د. خالد الشقنقيري',
+  'admin',
+  TRUE
+)
+ON CONFLICT (username) DO UPDATE
+  SET password_hash = crypt('Drkhaled2027', gen_salt('bf')),
+      role = 'admin',
+      is_active = TRUE;
+
+CREATE OR REPLACE FUNCTION public.dashboard_login(
+  p_username TEXT,
+  p_password TEXT
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_user public.dashboard_users%ROWTYPE;
+BEGIN
+  SELECT * INTO v_user
+  FROM public.dashboard_users
+  WHERE LOWER(username) = LOWER(TRIM(p_username))
+    AND is_active = TRUE;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'INVALID_CREDENTIALS';
+  END IF;
+
+  IF v_user.password_hash <> crypt(p_password, v_user.password_hash) THEN
+    RAISE EXCEPTION 'INVALID_CREDENTIALS';
+  END IF;
+
+  RETURN jsonb_build_object(
+    'id', v_user.id,
+    'username', v_user.username,
+    'full_name', v_user.full_name,
+    'role', v_user.role,
+    'is_active', v_user.is_active
+  );
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION public.dashboard_login(TEXT, TEXT) TO anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.admin_get_users(p_secret TEXT)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  IF p_secret <> 'drkhaled-123456' THEN
+    RAISE EXCEPTION 'UNAUTHORIZED';
+  END IF;
+
+  RETURN COALESCE(
+    (
+      SELECT jsonb_agg(
+        jsonb_build_object(
+          'id', u.id,
+          'username', u.username,
+          'full_name', u.full_name,
+          'role', u.role,
+          'is_active', u.is_active,
+          'created_at', u.created_at
+        )
+        ORDER BY u.created_at ASC
+      )
+      FROM public.dashboard_users u
+    ),
+    '[]'::JSONB
+  );
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION public.admin_get_users(TEXT) TO anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.admin_upsert_user(
+  p_secret TEXT,
+  p_user JSONB
+)
+RETURNS VOID
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_id TEXT := NULLIF(TRIM(COALESCE(p_user->>'id', '')), '');
+  v_password TEXT := NULLIF(TRIM(COALESCE(p_user->>'password', '')), '');
+BEGIN
+  IF p_secret <> 'drkhaled-123456' THEN
+    RAISE EXCEPTION 'UNAUTHORIZED';
+  END IF;
+
+  IF v_id IS NOT NULL THEN
+    UPDATE public.dashboard_users
+    SET
+      full_name = COALESCE(NULLIF(TRIM(p_user->>'full_name'), ''), full_name),
+      role = COALESCE(NULLIF(TRIM(p_user->>'role'), ''), role),
+      is_active = COALESCE((p_user->>'is_active')::BOOLEAN, is_active),
+      password_hash = CASE
+        WHEN v_password IS NOT NULL THEN crypt(v_password, gen_salt('bf'))
+        ELSE password_hash
+      END
+    WHERE id = v_id::UUID;
+  ELSE
+    IF v_password IS NULL THEN
+      RAISE EXCEPTION 'PASSWORD_REQUIRED';
+    END IF;
+    INSERT INTO public.dashboard_users (username, password_hash, full_name, role, is_active)
+    VALUES (
+      TRIM(p_user->>'username'),
+      crypt(v_password, gen_salt('bf')),
+      TRIM(p_user->>'full_name'),
+      COALESCE(NULLIF(TRIM(p_user->>'role'), ''), 'receptionist'),
+      COALESCE((p_user->>'is_active')::BOOLEAN, TRUE)
+    );
+  END IF;
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION public.admin_upsert_user(TEXT, JSONB) TO anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.admin_delete_user(
+  p_secret TEXT,
+  p_user_id UUID
+)
+RETURNS VOID
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  IF p_secret <> 'drkhaled-123456' THEN
+    RAISE EXCEPTION 'UNAUTHORIZED';
+  END IF;
+  DELETE FROM public.dashboard_users
+  WHERE id = p_user_id
+    AND LOWER(username) <> 'drkhaled';
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION public.admin_delete_user(TEXT, UUID) TO anon, authenticated;

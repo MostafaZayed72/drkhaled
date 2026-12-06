@@ -12,11 +12,15 @@ import {
   Edit3,
   AlertCircle,
   Sparkles,
+  Shield,
+  UserPlus,
 } from 'lucide-vue-next'
 import type {
   AppointmentSlot,
   BlogPost,
   BookingWithSlot,
+  DashboardUser,
+  UserRole,
   WeeklyScheduleDay,
 } from '~/types/database'
 
@@ -35,22 +39,30 @@ const {
   saveWeekdaySchedule,
 } = useAppointments()
 const { fetchAllPostsAdmin, upsertPost, seedDefaultPosts, deletePost } = useBlog()
+const { loginWithRole, fetchUsersAdmin, upsertUserAdmin, deleteUserAdmin } = useDashboardUsers()
 
 useHead({
   title: `${t('admin.title')} | ${t('brand.name')}`,
 })
 
-// Auth state
+// Auth state & RBAC
 const isAuthenticated = ref(false)
 const authLoading = ref(true)
+const currentUser = ref<DashboardUser | null>(null)
 const loginForm = reactive({ username: '', password: '' })
 const loginError = ref('')
 
+const canManageSlots = computed(() => currentUser.value?.role === 'admin' || currentUser.value?.role === 'receptionist')
+const canManageBookings = computed(() => currentUser.value?.role === 'admin' || currentUser.value?.role === 'receptionist')
+const canManageBlog = computed(() => currentUser.value?.role === 'admin' || currentUser.value?.role === 'editor')
+const canManageUsers = computed(() => currentUser.value?.role === 'admin')
+
 // Dashboard Tabs
-const activeTab = ref<'slots' | 'bookings' | 'blog'>('slots')
+const activeTab = ref<'slots' | 'bookings' | 'blog' | 'users'>('slots')
 const slots = ref<AppointmentSlot[]>([])
 const bookings = ref<BookingWithSlot[]>([])
 const posts = ref<BlogPost[]>([])
+const users = ref<DashboardUser[]>([])
 const weeklySchedule = ref<WeeklyScheduleDay[]>([])
 const selectedWeekday = ref<number>(4)
 const newWeekdaySlot = reactive({ start_time: '14:00', end_time: '14:45' })
@@ -197,28 +209,57 @@ const postForm = reactive({
   published: true,
 })
 
+const editingUserId = ref<string | null>(null)
+const userForm = reactive({
+  username: '',
+  full_name: '',
+  password: '',
+  role: 'receptionist' as UserRole,
+  is_active: true,
+})
+
+const ensureAllowedTab = () => {
+  if (activeTab.value === 'slots' && !canManageSlots.value) {
+    activeTab.value = canManageBlog.value ? 'blog' : 'bookings'
+  } else if (activeTab.value === 'bookings' && !canManageBookings.value) {
+    activeTab.value = canManageBlog.value ? 'blog' : 'slots'
+  } else if (activeTab.value === 'blog' && !canManageBlog.value) {
+    activeTab.value = canManageSlots.value ? 'slots' : 'bookings'
+  } else if (activeTab.value === 'users' && !canManageUsers.value) {
+    activeTab.value = canManageSlots.value ? 'slots' : 'blog'
+  }
+}
+
 const loadDashboardData = async () => {
   if (!isAuthenticated.value || !isConfigured) return
   try {
-    const [s, b, p, w] = await Promise.all([
-      fetchAllSlotsAdmin(),
-      fetchBookingsAdmin(),
-      fetchAllPostsAdmin(),
-      fetchWeeklyScheduleAdmin().catch(() => []),
+    const [s, b, p, w, u] = await Promise.all([
+      canManageSlots.value ? fetchAllSlotsAdmin() : Promise.resolve([]),
+      canManageBookings.value ? fetchBookingsAdmin() : Promise.resolve([]),
+      canManageBlog.value ? fetchAllPostsAdmin() : Promise.resolve([]),
+      canManageSlots.value ? fetchWeeklyScheduleAdmin().catch(() => []) : Promise.resolve([]),
+      canManageUsers.value ? fetchUsersAdmin().catch(() => []) : Promise.resolve([]),
     ])
     slots.value = s
     bookings.value = b
     posts.value = p
     weeklySchedule.value = w
+    users.value = u
   } catch {
     // Handle gracefully
   }
 }
 
 onMounted(async () => {
-  const savedAuth = sessionStorage.getItem('drkhaled_admin_auth') === '1'
-  if (savedAuth) {
-    isAuthenticated.value = true
+  const rawUser = sessionStorage.getItem('drkhaled_admin_user')
+  if (rawUser) {
+    try {
+      currentUser.value = JSON.parse(rawUser) as DashboardUser
+      isAuthenticated.value = true
+      ensureAllowedTab()
+    } catch {
+      sessionStorage.removeItem('drkhaled_admin_user')
+    }
   }
   authLoading.value = false
   if (isAuthenticated.value) {
@@ -228,33 +269,22 @@ onMounted(async () => {
 
 const handleLogin = async () => {
   loginError.value = ''
-  if (loginForm.username.trim() !== 'drkhaled' || loginForm.password !== '123456') {
+  try {
+    const loggedInUser = await loginWithRole(loginForm.username, loginForm.password)
+    currentUser.value = loggedInUser
+    isAuthenticated.value = true
+    sessionStorage.setItem('drkhaled_admin_user', JSON.stringify(loggedInUser))
+    ensureAllowedTab()
+    await loadDashboardData()
+  } catch {
     loginError.value = t('admin.invalidCredentials')
-    return
   }
-
-  if (isConfigured && supabase) {
-    const authEmail = 'drkhaled@drkhaled.local'
-    const { error } = await supabase.auth.signInWithPassword({
-      email: authEmail,
-      password: loginForm.password,
-    })
-    if (error) {
-      await supabase.auth.signUp({
-        email: authEmail,
-        password: loginForm.password,
-      })
-    }
-  }
-
-  isAuthenticated.value = true
-  sessionStorage.setItem('drkhaled_admin_auth', '1')
-  await loadDashboardData()
 }
 
 const handleLogout = async () => {
   isAuthenticated.value = false
-  sessionStorage.removeItem('drkhaled_admin_auth')
+  currentUser.value = null
+  sessionStorage.removeItem('drkhaled_admin_user')
   if (supabase) {
     await supabase.auth.signOut()
   }
@@ -476,6 +506,58 @@ const handleDeletePost = async (id: string) => {
   await deletePost(id)
   await loadDashboardData()
 }
+
+// Users & Roles Actions
+const resetUserForm = () => {
+  editingUserId.value = null
+  userForm.username = ''
+  userForm.full_name = ''
+  userForm.password = ''
+  userForm.role = 'receptionist'
+  userForm.is_active = true
+}
+
+const editUser = (u: DashboardUser) => {
+  editingUserId.value = u.id
+  userForm.username = u.username
+  userForm.full_name = u.full_name
+  userForm.password = ''
+  userForm.role = u.role
+  userForm.is_active = u.is_active
+}
+
+const handleSaveUser = async () => {
+  dashboardError.value = ''
+  dashboardSuccess.value = ''
+  try {
+    await upsertUserAdmin({
+      ...(editingUserId.value ? { id: editingUserId.value } : { username: userForm.username }),
+      full_name: userForm.full_name,
+      ...(userForm.password.trim() ? { password: userForm.password.trim() } : {}),
+      role: userForm.role,
+      is_active: userForm.is_active,
+    })
+    dashboardSuccess.value =
+      locale.value === 'ar' ? 'تم حفظ بيانات المستخدم بنجاح' : 'User saved successfully'
+    resetUserForm()
+    await loadDashboardData()
+  } catch (err: any) {
+    dashboardError.value = err?.message || 'Error'
+  }
+}
+
+const handleDeleteUser = async (id: string) => {
+  dashboardError.value = ''
+  dashboardSuccess.value = ''
+  try {
+    await deleteUserAdmin(id)
+    dashboardSuccess.value =
+      locale.value === 'ar' ? 'تم حذف المستخدم بنجاح' : 'User deleted successfully'
+    await loadDashboardData()
+  } catch (err: any) {
+    dashboardError.value = err?.message || 'Error'
+  }
+}
 </script>
 
 <template>
@@ -521,7 +603,7 @@ const handleDeletePost = async (id: string) => {
               v-model="loginForm.username"
               type="text"
               required
-              placeholder="drkhaled"
+              placeholder="Drkhaled"
               class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
             />
           </div>
@@ -547,7 +629,16 @@ const handleDeletePost = async (id: string) => {
       <div v-else>
         <div class="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 class="text-2xl font-black text-slate-900 dark:text-white sm:text-3xl">{{ $t('admin.title') }}</h1>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h1 class="text-2xl font-black text-slate-900 dark:text-white sm:text-3xl">{{ $t('admin.title') }}</h1>
+              <span
+                v-if="currentUser"
+                class="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-extrabold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+              >
+                <Shield class="h-3.5 w-3.5" />
+                <span>{{ currentUser.full_name }} · {{ $t(`admin.roles.${currentUser.role}`) }}</span>
+              </span>
+            </div>
             <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ $t('admin.subtitle') }}</p>
           </div>
           <button
@@ -591,6 +682,7 @@ const handleDeletePost = async (id: string) => {
         <!-- Tabs -->
         <div class="mt-6 flex flex-wrap gap-2 border-b border-slate-200 pb-4 dark:border-slate-800">
           <button
+            v-if="canManageSlots"
             type="button"
             @click="activeTab = 'slots'"
             class="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition"
@@ -600,6 +692,7 @@ const handleDeletePost = async (id: string) => {
             <span>{{ $t('admin.tabs.slots') }}</span>
           </button>
           <button
+            v-if="canManageBookings"
             type="button"
             @click="activeTab = 'bookings'"
             class="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition"
@@ -609,6 +702,7 @@ const handleDeletePost = async (id: string) => {
             <span>{{ $t('admin.tabs.bookings') }} ({{ bookings.length }})</span>
           </button>
           <button
+            v-if="canManageBlog"
             type="button"
             @click="activeTab = 'blog'"
             class="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition"
@@ -616,6 +710,16 @@ const handleDeletePost = async (id: string) => {
           >
             <FileText class="h-4 w-4" />
             <span>{{ $t('admin.tabs.blog') }} ({{ posts.length }})</span>
+          </button>
+          <button
+            v-if="canManageUsers"
+            type="button"
+            @click="activeTab = 'users'"
+            class="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition"
+            :class="activeTab === 'users' ? 'bg-emerald-700 text-white' : 'bg-white text-slate-700 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-200 dark:ring-slate-700'"
+          >
+            <Shield class="h-4 w-4" />
+            <span>{{ $t('admin.tabs.users') }} ({{ users.length }})</span>
           </button>
         </div>
 
@@ -867,7 +971,7 @@ const handleDeletePost = async (id: string) => {
         </div>
 
         <!-- TAB 3: BLOG -->
-        <div v-else class="mt-6 grid gap-6 lg:grid-cols-12">
+        <div v-else-if="activeTab === 'blog' && canManageBlog" class="mt-6 grid gap-6 lg:grid-cols-12">
           <form class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800 lg:col-span-5 space-y-3" @submit.prevent="handleSavePost">
             <div class="flex items-center justify-between">
               <h2 class="text-base font-extrabold text-slate-900 dark:text-white">
@@ -915,6 +1019,125 @@ const handleDeletePost = async (id: string) => {
                   <Edit3 class="h-4 w-4" />
                 </button>
                 <button type="button" @click="handleDeletePost(p.id)" class="rounded-lg p-2 text-red-600 hover:bg-red-50">
+                  <Trash2 class="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: USERS & ROLES (Admin Only) -->
+        <div v-else-if="activeTab === 'users' && canManageUsers" class="mt-6 grid gap-6 lg:grid-cols-12">
+          <form
+            class="space-y-3.5 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800 lg:col-span-5"
+            @submit.prevent="handleSaveUser"
+          >
+            <div class="flex items-center gap-2">
+              <UserPlus class="h-5 w-5 text-emerald-700 dark:text-emerald-400" />
+              <h2 class="text-base font-extrabold text-slate-900 dark:text-white">
+                {{ editingUserId ? $t('admin.usersAdmin.editUser') : $t('admin.usersAdmin.newUser') }}
+              </h2>
+            </div>
+
+            <div v-if="!editingUserId">
+              <label class="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-300">{{ $t('admin.usersAdmin.username') }} *</label>
+              <input
+                v-model="userForm.username"
+                type="text"
+                required
+                placeholder="reception1"
+                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              />
+            </div>
+
+            <div>
+              <label class="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-300">{{ $t('admin.usersAdmin.fullName') }} *</label>
+              <input
+                v-model="userForm.full_name"
+                type="text"
+                required
+                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              />
+            </div>
+
+            <div>
+              <label class="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-300">
+                {{ editingUserId ? $t('admin.usersAdmin.passwordOptional') : `${$t('admin.usersAdmin.password')} *` }}
+              </label>
+              <input
+                v-model="userForm.password"
+                type="password"
+                :required="!editingUserId"
+                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              />
+            </div>
+
+            <div>
+              <label class="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-300">{{ $t('admin.usersAdmin.role') }}</label>
+              <select
+                v-model="userForm.role"
+                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              >
+                <option value="admin">{{ $t('admin.roles.admin') }}</option>
+                <option value="receptionist">{{ $t('admin.roles.receptionist') }}</option>
+                <option value="editor">{{ $t('admin.roles.editor') }}</option>
+              </select>
+            </div>
+
+            <label class="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-300">
+              <input v-model="userForm.is_active" type="checkbox" class="rounded border-slate-300 text-emerald-700" />
+              <span>{{ $t('admin.usersAdmin.active') }}</span>
+            </label>
+
+            <div class="flex items-center gap-2 pt-1">
+              <button type="submit" class="rounded-xl bg-emerald-700 px-5 py-2.5 text-xs font-extrabold text-white hover:bg-emerald-800">
+                {{ $t('admin.usersAdmin.save') }}
+              </button>
+              <button
+                v-if="editingUserId"
+                type="button"
+                @click="resetUserForm"
+                class="rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-bold dark:border-slate-700"
+              >
+                {{ $t('admin.usersAdmin.cancel') }}
+              </button>
+            </div>
+          </form>
+
+          <div class="space-y-3 lg:col-span-7">
+            <div
+              v-for="u in users"
+              :key="u.id"
+              class="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800"
+            >
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-base font-extrabold text-slate-900 dark:text-white">{{ u.full_name }}</span>
+                  <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+                    {{ $t(`admin.roles.${u.role}`) }}
+                  </span>
+                  <span
+                    v-if="u.username.toLowerCase() === 'drkhaled'"
+                    class="rounded-full bg-[#FBF3E4] px-2.5 py-0.5 text-[11px] font-bold text-[#9A6512]"
+                  >
+                    {{ $t('admin.usersAdmin.protectedAdmin') }}
+                  </span>
+                </div>
+                <div class="mt-1 text-xs text-slate-500">
+                  @{{ u.username }} · {{ u.is_active ? $t('admin.usersAdmin.active') : 'Inactive' }}
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button type="button" @click="editUser(u)" class="rounded-lg p-2 text-emerald-700 hover:bg-emerald-50">
+                  <Edit3 class="h-4 w-4" />
+                </button>
+                <button
+                  v-if="u.username.toLowerCase() !== 'drkhaled'"
+                  type="button"
+                  @click="handleDeleteUser(u.id)"
+                  class="rounded-lg p-2 text-red-600 hover:bg-red-50"
+                >
                   <Trash2 class="h-4 w-4" />
                 </button>
               </div>

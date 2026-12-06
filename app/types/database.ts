@@ -63,3 +63,14 @@ export interface WeeklyScheduleDay {
   slots: WeekdaySlotTemplate[]
   updated_at?: string
 }
+
+export type UserRole = 'admin' | 'receptionist' | 'editor'
+
+export interface DashboardUser {
+  id: string
+  username: string
+  full_name: string
+  role: UserRole
+  is_active: boolean
+  created_at?: string
+}

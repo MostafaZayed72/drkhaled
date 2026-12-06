@@ -190,7 +190,27 @@
     "tabs": {
       "slots": "Appointment Slots",
       "bookings": "Bookings",
-      "blog": "Articles"
+      "blog": "Articles",
+      "users": "Users & Roles"
+    },
+    "roles": {
+      "admin": "Administrator",
+      "receptionist": "Receptionist",
+      "editor": "Content Editor"
+    },
+    "usersAdmin": {
+      "title": "Users & Roles Management",
+      "newUser": "Add New User",
+      "editUser": "Edit User",
+      "username": "Username",
+      "fullName": "Full Name",
+      "password": "Password",
+      "passwordOptional": "New Password (leave blank to keep)",
+      "role": "Role",
+      "active": "Active Account",
+      "save": "Save User",
+      "cancel": "Cancel",
+      "protectedAdmin": "Primary Admin"
     },
     "stats": {
       "totalSlots": "Total Slots",

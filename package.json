@@ -12,6 +12,7 @@
   "dependencies": {
     "@nuxt/fonts": "^1.2.0",
     "@nuxtjs/i18n": "^10.6.0",
+    "@supabase/supabase-js": "^2.119.0",
     "@tailwindcss/vite": "^4.3.5",
     "aos": "^2.3.4",
     "lucide-vue-next": "^1.0.0",

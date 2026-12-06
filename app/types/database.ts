@@ -51,3 +51,15 @@ export interface BlogPost {
   created_at: string
   updated_at: string
 }
+
+export interface WeekdaySlotTemplate {
+  start_time: string
+  end_time: string
+}
+
+export interface WeeklyScheduleDay {
+  day_of_week: number
+  is_active: boolean
+  slots: WeekdaySlotTemplate[]
+  updated_at?: string
+}

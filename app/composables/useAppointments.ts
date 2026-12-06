@@ -1,14 +1,18 @@
 import type {
   AppointmentSlot,
   Booking,
+  BookingStatus,
+  BookingWithSlot,
   ConsultationType,
   PreferredContactMethod,
+  SessionType,
+  WeekdaySlotTemplate,
+  WeeklyScheduleDay,
 } from '~/types/database'
 
-const STORAGE_BOOKINGS_KEY = 'drkhaled_aesthetic_bookings_v1'
-const STORAGE_BOOKED_SLOTS_KEY = 'drkhaled_aesthetic_booked_slot_ids_v1'
+const ADMIN_SECRET = 'drkhaled-123456'
 
-const CLINIC_DAILY_SLOTS = [
+const STANDARD_DAILY_SLOTS = [
   { start_time: '14:00', end_time: '14:45' },
   { start_time: '15:00', end_time: '15:45' },
   { start_time: '16:00', end_time: '16:45' },
@@ -19,81 +23,33 @@ const CLINIC_DAILY_SLOTS = [
   { start_time: '21:00', end_time: '21:45' },
 ]
 
-function getBookedSlotIds(): Set<string> {
-  if (!import.meta.client) return new Set()
-  try {
-    const raw = localStorage.getItem(STORAGE_BOOKED_SLOTS_KEY)
-    const arr = raw ? (JSON.parse(raw) as string[]) : []
-    return new Set(arr)
-  } catch {
-    return new Set()
-  }
-}
-
-function saveBookedSlotIds(ids: Set<string>) {
-  if (!import.meta.client) return
-  try {
-    localStorage.setItem(STORAGE_BOOKED_SLOTS_KEY, JSON.stringify(Array.from(ids)))
-  } catch {
-    // ignore storage errors
-  }
-}
-
-function getStoredBookings(): Booking[] {
-  if (!import.meta.client) return []
-  try {
-    const raw = localStorage.getItem(STORAGE_BOOKINGS_KEY)
-    return raw ? (JSON.parse(raw) as Booking[]) : []
-  } catch {
-    return []
-  }
-}
-
-function saveStoredBookings(bookings: Booking[]) {
-  if (!import.meta.client) return
-  try {
-    localStorage.setItem(STORAGE_BOOKINGS_KEY, JSON.stringify(bookings))
-  } catch {
-    // ignore storage errors
-  }
-}
-
-function generateUpcomingClinicSlots(daysCount = 30): AppointmentSlot[] {
-  const bookedIds = getBookedSlotIds()
-  const slots: AppointmentSlot[] = []
-  const now = new Date()
-
-  for (let i = 1; i <= daysCount; i++) {
-    const d = new Date(now)
-    d.setDate(now.getDate() + i)
-    if (d.getDay() === 5) continue
-
-    const yyyy = d.getFullYear()
-    const mm = String(d.getMonth() + 1).padStart(2, '0')
-    const dd = String(d.getDate()).padStart(2, '0')
-    const dateStr = `${yyyy}-${mm}-${dd}`
-
-    for (const s of CLINIC_DAILY_SLOTS) {
-      const id = `slot-${dateStr}-${s.start_time}`
-      slots.push({
-        id,
-        slot_date: dateStr,
-        start_time: s.start_time,
-        end_time: s.end_time,
-        session_type: 'clinic',
-        is_booked: bookedIds.has(id),
-        created_at: now.toISOString(),
-      })
-    }
-  }
-
-  return slots
-}
-
 export function useAppointments() {
+  const { supabase, isConfigured } = useSupabase()
+
   const fetchUpcomingSlots = async (): Promise<AppointmentSlot[]> => {
-    const allSlots = generateUpcomingClinicSlots(30)
-    return allSlots.filter((slot) => !slot.is_booked)
+    if (!isConfigured || !supabase) return []
+
+    const now = new Date()
+    const yyyy = now.getFullYear()
+    const mm = String(now.getMonth() + 1).padStart(2, '0')
+    const dd = String(now.getDate()).padStart(2, '0')
+    const today = `${yyyy}-${mm}-${dd}`
+
+    const { data, error } = await supabase
+      .from('appointment_slots')
+      .select('*')
+      .gte('slot_date', today)
+      .eq('is_booked', false)
+      .order('slot_date', { ascending: true })
+      .order('start_time', { ascending: true })
+
+    if (error) throw error
+
+    const minAllowedMs = now.getTime() + 24 * 60 * 60 * 1000
+    return ((data ?? []) as AppointmentSlot[]).filter((slot) => {
+      const slotDateTime = new Date(`${slot.slot_date}T${slot.start_time.slice(0, 5)}:00`)
+      return slotDateTime.getTime() >= minAllowedMs
+    })
   }
 
   const bookSlot = async (payload: {
@@ -105,34 +61,34 @@ export function useAppointments() {
     consultationType: ConsultationType
     notes?: string
   }): Promise<Booking> => {
-    await new Promise((resolve) => setTimeout(resolve, 350))
-
-    const bookedIds = getBookedSlotIds()
-    if (bookedIds.has(payload.slotId)) {
-      throw new Error('SLOT_ALREADY_BOOKED')
+    if (!isConfigured || !supabase) {
+      throw new Error('SUPABASE_NOT_CONFIGURED')
     }
 
-    bookedIds.add(payload.slotId)
-    saveBookedSlotIds(bookedIds)
+    const { data, error } = await supabase.rpc('book_appointment_slot', {
+      p_slot_id: payload.slotId,
+      p_branch: payload.branch,
+      p_patient_name: payload.patientName,
+      p_patient_phone: payload.patientPhone,
+      p_patient_email: payload.patientEmail || null,
+      p_consultation_type: payload.consultationType,
+      p_notes: payload.notes || null,
+    })
 
-    const newBooking: Booking = {
-      id: `bk-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      slot_id: payload.slotId,
-      branch: payload.branch,
-      patient_name: payload.patientName.trim(),
-      patient_phone: payload.patientPhone.trim(),
-      patient_email: payload.patientEmail || null,
-      consultation_type: payload.consultationType,
-      notes: payload.notes || null,
-      status: 'pending',
-      created_at: new Date().toISOString(),
+    if (error) {
+      if (error.message?.includes('SLOT_ALREADY_BOOKED')) {
+        throw new Error('SLOT_ALREADY_BOOKED')
+      }
+      if (error.message?.includes('ACTIVE_BOOKING_EXISTS')) {
+        throw new Error('ACTIVE_BOOKING_EXISTS')
+      }
+      if (error.message?.includes('TOO_SOON_24H')) {
+        throw new Error('TOO_SOON_24H')
+      }
+      throw error
     }
 
-    const bookings = getStoredBookings()
-    bookings.unshift(newBooking)
-    saveStoredBookings(bookings)
-
-    return newBooking
+    return data as Booking
   }
 
   const updateBookingIntake = async (payload: {
@@ -143,31 +99,175 @@ export function useAppointments() {
     chronicConditions?: string | null
     preferredContact?: PreferredContactMethod | null
   }): Promise<Booking> => {
-    await new Promise((resolve) => setTimeout(resolve, 250))
-
-    const bookings = getStoredBookings()
-    const idx = bookings.findIndex((b) => b.id === payload.bookingId)
-    if (idx === -1) {
-      throw new Error('BOOKING_NOT_FOUND')
+    if (!isConfigured || !supabase) {
+      throw new Error('SUPABASE_NOT_CONFIGURED')
     }
 
-    const updated: Booking = {
-      ...bookings[idx],
-      patient_age: payload.patientAge ?? null,
-      procedure_interest: payload.procedureInterest ?? null,
-      previous_procedures: payload.previousProcedures ?? null,
-      chronic_conditions: payload.chronicConditions ?? null,
-      preferred_contact: payload.preferredContact ?? null,
+    const { data, error } = await supabase.rpc('update_booking_intake', {
+      p_booking_id: payload.bookingId,
+      p_patient_age: payload.patientAge || null,
+      p_procedure_interest: payload.procedureInterest || null,
+      p_previous_procedures: payload.previousProcedures || null,
+      p_chronic_conditions: payload.chronicConditions || null,
+      p_preferred_contact: payload.preferredContact || null,
+    })
+
+    if (error) throw error
+    return data as Booking
+  }
+
+  // Doctor Dashboard Methods (via SECURITY DEFINER RPCs)
+  const fetchAllSlotsAdmin = async (): Promise<AppointmentSlot[]> => {
+    if (!isConfigured || !supabase) return []
+
+    const { data, error } = await supabase
+      .from('appointment_slots')
+      .select('*')
+      .order('slot_date', { ascending: true })
+      .order('start_time', { ascending: true })
+
+    if (error) throw error
+    return (data ?? []) as AppointmentSlot[]
+  }
+
+  const createSlots = async (
+    slots: Array<{
+      slot_date: string
+      start_time: string
+      end_time?: string | null
+      session_type: SessionType
+    }>,
+  ) => {
+    if (!isConfigured || !supabase) throw new Error('SUPABASE_NOT_CONFIGURED')
+
+    const { error } = await supabase.rpc('admin_upsert_slots', {
+      p_secret: ADMIN_SECRET,
+      p_slots: slots,
+    })
+
+    if (error) throw error
+  }
+
+  const generateStandardSchedule = async (daysCount = 30) => {
+    const slotsToCreate: Array<{
+      slot_date: string
+      start_time: string
+      end_time: string
+      session_type: SessionType
+    }> = []
+
+    const base = new Date()
+    for (let i = 0; i < daysCount; i++) {
+      const d = new Date(base)
+      d.setDate(base.getDate() + i)
+      if (d.getDay() === 5) continue
+
+      const yyyy = d.getFullYear()
+      const mm = String(d.getMonth() + 1).padStart(2, '0')
+      const dd = String(d.getDate()).padStart(2, '0')
+      const dateStr = `${yyyy}-${mm}-${dd}`
+
+      for (const s of STANDARD_DAILY_SLOTS) {
+        slotsToCreate.push({
+          slot_date: dateStr,
+          start_time: s.start_time,
+          end_time: s.end_time,
+          session_type: 'clinic',
+        })
+      }
     }
 
-    bookings[idx] = updated
-    saveStoredBookings(bookings)
-    return updated
+    await createSlots(slotsToCreate)
+  }
+
+  const deleteSlot = async (slotId: string) => {
+    if (!isConfigured || !supabase) throw new Error('SUPABASE_NOT_CONFIGURED')
+
+    const { error } = await supabase.rpc('admin_delete_slot', {
+      p_secret: ADMIN_SECRET,
+      p_slot_id: slotId,
+    })
+
+    if (error) throw error
+  }
+
+  const fetchBookingsAdmin = async (): Promise<BookingWithSlot[]> => {
+    if (!isConfigured || !supabase) return []
+
+    const { data, error } = await supabase.rpc('admin_get_bookings', {
+      p_secret: ADMIN_SECRET,
+    })
+
+    if (error) throw error
+    return (data ?? []) as BookingWithSlot[]
+  }
+
+  const updateBookingStatus = async (bookingId: string, status: BookingStatus) => {
+    if (!isConfigured || !supabase) throw new Error('SUPABASE_NOT_CONFIGURED')
+
+    const { error } = await supabase.rpc('admin_update_booking_status', {
+      p_secret: ADMIN_SECRET,
+      p_booking_id: bookingId,
+      p_status: status,
+    })
+
+    if (error) throw error
+  }
+
+  const cancelAndReleaseBooking = async (bookingId: string) => {
+    if (!isConfigured || !supabase) throw new Error('SUPABASE_NOT_CONFIGURED')
+
+    const { error } = await supabase.rpc('admin_cancel_booking', {
+      p_secret: ADMIN_SECRET,
+      p_booking_id: bookingId,
+    })
+
+    if (error) throw error
+  }
+
+  const fetchWeeklyScheduleAdmin = async (): Promise<WeeklyScheduleDay[]> => {
+    if (!isConfigured || !supabase) return []
+
+    const { data, error } = await supabase.rpc('admin_get_weekly_schedule', {
+      p_secret: ADMIN_SECRET,
+    })
+
+    if (error) throw error
+    return (data ?? []) as WeeklyScheduleDay[]
+  }
+
+  const saveWeekdaySchedule = async (
+    dayOfWeek: number,
+    isActive: boolean,
+    slots: WeekdaySlotTemplate[],
+    daysAhead = 60,
+  ) => {
+    if (!isConfigured || !supabase) throw new Error('SUPABASE_NOT_CONFIGURED')
+
+    const { error } = await supabase.rpc('admin_save_weekday_schedule', {
+      p_secret: ADMIN_SECRET,
+      p_day_of_week: dayOfWeek,
+      p_is_active: isActive,
+      p_slots: slots,
+      p_days_ahead: daysAhead,
+    })
+
+    if (error) throw error
   }
 
   return {
+    isConfigured,
     fetchUpcomingSlots,
     bookSlot,
     updateBookingIntake,
+    fetchAllSlotsAdmin,
+    createSlots,
+    generateStandardSchedule,
+    deleteSlot,
+    fetchBookingsAdmin,
+    updateBookingStatus,
+    cancelAndReleaseBooking,
+    fetchWeeklyScheduleAdmin,
+    saveWeekdaySchedule,
   }
 }

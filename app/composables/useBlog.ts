@@ -1,5 +1,7 @@
 import type { BlogPost } from '~/types/database'
 
+const ADMIN_SECRET = 'drkhaled-123456'
+
 export const DEFAULT_BLOG_POSTS: BlogPost[] = [
   {
     id: 'post-1',
@@ -52,16 +54,102 @@ export const DEFAULT_BLOG_POSTS: BlogPost[] = [
 ]
 
 export function useBlog() {
+  const { supabase, isConfigured } = useSupabase()
+
   const fetchPublishedPosts = async (limit?: number): Promise<BlogPost[]> => {
-    return limit ? DEFAULT_BLOG_POSTS.slice(0, limit) : DEFAULT_BLOG_POSTS
+    if (!isConfigured || !supabase) {
+      return limit ? DEFAULT_BLOG_POSTS.slice(0, limit) : DEFAULT_BLOG_POSTS
+    }
+
+    let query = supabase
+      .from('blog_posts')
+      .select('*')
+      .eq('published', true)
+      .order('created_at', { ascending: false })
+
+    if (limit) {
+      query = query.limit(limit)
+    }
+
+    const { data, error } = await query
+    if (error) {
+      return limit ? DEFAULT_BLOG_POSTS.slice(0, limit) : DEFAULT_BLOG_POSTS
+    }
+
+    const posts = (data ?? []) as BlogPost[]
+    if (posts.length === 0) {
+      return limit ? DEFAULT_BLOG_POSTS.slice(0, limit) : DEFAULT_BLOG_POSTS
+    }
+    return posts
   }
 
   const fetchPostBySlug = async (slug: string): Promise<BlogPost | null> => {
-    return DEFAULT_BLOG_POSTS.find((p) => p.slug === slug) ?? null
+    if (!isConfigured || !supabase) {
+      return DEFAULT_BLOG_POSTS.find((p) => p.slug === slug) ?? null
+    }
+
+    const { data, error } = await supabase
+      .from('blog_posts')
+      .select('*')
+      .eq('slug', slug)
+      .single()
+
+    if (error) {
+      return DEFAULT_BLOG_POSTS.find((p) => p.slug === slug) ?? null
+    }
+    return data as BlogPost
+  }
+
+  // Doctor Dashboard Methods
+  const fetchAllPostsAdmin = async (): Promise<BlogPost[]> => {
+    if (!isConfigured || !supabase) return []
+
+    const { data, error } = await supabase.rpc('admin_get_posts', {
+      p_secret: ADMIN_SECRET,
+    })
+
+    if (error) throw error
+    return (data ?? []) as BlogPost[]
+  }
+
+  const upsertPost = async (post: Partial<BlogPost> & { id?: string }) => {
+    if (!isConfigured || !supabase) throw new Error('SUPABASE_NOT_CONFIGURED')
+
+    const { error } = await supabase.rpc('admin_upsert_post', {
+      p_secret: ADMIN_SECRET,
+      p_post: post,
+    })
+
+    if (error) throw error
+  }
+
+  const seedDefaultPosts = async () => {
+    if (!isConfigured || !supabase) throw new Error('SUPABASE_NOT_CONFIGURED')
+
+    for (const post of DEFAULT_BLOG_POSTS) {
+      const { id: _id, ...rest } = post
+      await upsertPost(rest)
+    }
+  }
+
+  const deletePost = async (id: string) => {
+    if (!isConfigured || !supabase) throw new Error('SUPABASE_NOT_CONFIGURED')
+
+    const { error } = await supabase.rpc('admin_delete_post', {
+      p_secret: ADMIN_SECRET,
+      p_post_id: id,
+    })
+
+    if (error) throw error
   }
 
   return {
+    isConfigured,
     fetchPublishedPosts,
     fetchPostBySlug,
+    fetchAllPostsAdmin,
+    upsertPost,
+    seedDefaultPosts,
+    deletePost,
   }
 }

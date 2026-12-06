@@ -97,6 +97,7 @@
     "clinic": "In-Clinic",
     "noSlotsTitle": "No slots available right now",
     "noSlotsDesc": "Please call us or message us on WhatsApp to book the nearest available slot.",
+    "configNotice": "Note: The booking engine is ready for Supabase. Add your Supabase keys in .env to enable live bookings.",
     "form": {
       "name": "Full Name",
       "namePlaceholder": "Enter your full name",
@@ -112,6 +113,8 @@
     "errors": {
       "required": "Please enter your name, mobile number, and select a branch.",
       "alreadyBooked": "Sorry, this slot was just booked. Please select another time.",
+      "activeBookingExists": "You already have an active upcoming appointment registered with this phone number.",
+      "tooSoon24h": "Appointments must be booked at least 24 hours in advance. Please choose a later slot.",
       "generic": "An unexpected error occurred. Please try again."
     },
     "success": {
@@ -173,5 +176,82 @@
     "book": "Book Now",
     "whatsapp": "Clinic WhatsApp",
     "scrollTop": "Back to Top"
+  },
+  "admin": {
+    "title": "Doctor Dashboard",
+    "subtitle": "Manage available appointment slots, review branch bookings, and publish aesthetic articles.",
+    "loginTitle": "Doctor Sign In",
+    "loginDesc": "Enter your username and password to access the dashboard.",
+    "username": "Username",
+    "password": "Password",
+    "loginBtn": "Sign In",
+    "invalidCredentials": "Invalid username or password",
+    "logout": "Sign Out",
+    "tabs": {
+      "slots": "Appointment Slots",
+      "bookings": "Bookings",
+      "blog": "Articles"
+    },
+    "stats": {
+      "totalSlots": "Total Slots",
+      "availableSlots": "Available Slots",
+      "totalBookings": "Total Bookings",
+      "pendingBookings": "Pending"
+    },
+    "slots": {
+      "addSingle": "Add Single Slot",
+      "addBulk": "Generate Day Schedule",
+      "date": "Date",
+      "startTime": "Start Time",
+      "endTime": "End Time",
+      "interval": "Duration (mins)",
+      "addBtn": "Add Slot",
+      "generateBtn": "Generate Slots",
+      "listTitle": "Scheduled Slots",
+      "filterByDay": "Filter by Day",
+      "allDays": "All Days",
+      "delete": "Delete",
+      "noSlots": "No slots added yet."
+    },
+    "bookings": {
+      "patient": "Patient",
+      "branch": "Branch",
+      "phone": "Phone",
+      "slot": "Slot",
+      "status": "Status",
+      "notes": "Notes",
+      "actions": "Actions",
+      "confirm": "Confirm",
+      "complete": "Complete",
+      "cancelRelease": "Cancel & Release",
+      "noBookings": "No bookings yet.",
+      "statuses": {
+        "pending": "Pending",
+        "confirmed": "Confirmed",
+        "completed": "Completed",
+        "cancelled": "Cancelled"
+      }
+    },
+    "blogAdmin": {
+      "newPost": "New Article",
+      "editPost": "Edit Article",
+      "titleAr": "Title (Arabic)",
+      "titleEn": "Title (English)",
+      "slug": "URL Slug",
+      "categoryAr": "Category (Arabic)",
+      "categoryEn": "Category (English)",
+      "excerptAr": "Excerpt (Arabic)",
+      "excerptEn": "Excerpt (English)",
+      "contentAr": "Content (Arabic)",
+      "contentEn": "Content (English)",
+      "coverImage": "Cover Image URL (optional)",
+      "published": "Published",
+      "save": "Save Article",
+      "cancel": "Cancel",
+      "edit": "Edit",
+      "delete": "Delete",
+      "draft": "Draft",
+      "seedDefault": "Import Default Articles"
+    }
   }
 }

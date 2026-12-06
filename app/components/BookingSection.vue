@@ -22,7 +22,7 @@ import type { AppointmentSlot, PreferredContactMethod } from '~/types/database'
 
 const config = useRuntimeConfig()
 const { locale, t, tm, rt } = useI18n()
-const { fetchUpcomingSlots, bookSlot, updateBookingIntake } = useAppointments()
+const { isConfigured, fetchUpcomingSlots, bookSlot, updateBookingIntake } = useAppointments()
 
 const branches = computed(() => {
   const raw = tm('contact.branchesList') as unknown[]
@@ -269,6 +269,13 @@ const handleSubmit = async () => {
       selectedSlotId.value = ''
       step.value = 2
       await loadSlots()
+    } else if (err?.message === 'ACTIVE_BOOKING_EXISTS') {
+      errorMsg.value = t('booking.errors.activeBookingExists')
+    } else if (err?.message === 'TOO_SOON_24H') {
+      errorMsg.value = t('booking.errors.tooSoon24h')
+      selectedSlotId.value = ''
+      step.value = 2
+      await loadSlots()
     } else {
       errorMsg.value = t('booking.errors.generic')
     }
@@ -361,6 +368,15 @@ const whatsappConfirmUrl = computed(() => {
         <p class="mt-3 text-base text-slate-600 dark:text-slate-300">
           {{ $t('booking.subtitle') }}
         </p>
+      </div>
+
+      <!-- Supabase Config Notice -->
+      <div
+        v-if="!isConfigured"
+        class="mx-auto mt-8 flex max-w-2xl items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"
+      >
+        <AlertCircle class="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+        <span>{{ $t('booking.configNotice') }}</span>
       </div>
 
       <!-- Success State + Aesthetic Intake Sheet + WhatsApp Confirmation -->

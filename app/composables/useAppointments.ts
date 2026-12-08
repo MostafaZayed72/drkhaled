@@ -214,6 +214,29 @@ export function useAppointments() {
     if (error) throw error
   }
 
+  const updateBookingDetails = async (payload: {
+    bookingId: string
+    branch: string
+    patientName: string
+    patientPhone: string
+    notes?: string
+    status: BookingStatus
+  }) => {
+    if (!isConfigured || !supabase) throw new Error('SUPABASE_NOT_CONFIGURED')
+
+    const { error } = await supabase.rpc('admin_update_booking_details', {
+      p_secret: ADMIN_SECRET,
+      p_booking_id: payload.bookingId,
+      p_branch: payload.branch,
+      p_patient_name: payload.patientName,
+      p_patient_phone: payload.patientPhone,
+      p_notes: payload.notes || null,
+      p_status: payload.status,
+    })
+
+    if (error) throw error
+  }
+
   const cancelAndReleaseBooking = async (bookingId: string) => {
     if (!isConfigured || !supabase) throw new Error('SUPABASE_NOT_CONFIGURED')
 
@@ -266,6 +289,7 @@ export function useAppointments() {
     deleteSlot,
     fetchBookingsAdmin,
     updateBookingStatus,
+    updateBookingDetails,
     cancelAndReleaseBooking,
     fetchWeeklyScheduleAdmin,
     saveWeekdaySchedule,

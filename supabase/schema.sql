@@ -314,6 +314,41 @@ $$;
 
 GRANT EXECUTE ON FUNCTION public.admin_update_booking_status(TEXT, UUID, TEXT) TO anon, authenticated;
 
+CREATE OR REPLACE FUNCTION public.admin_update_booking_details(
+  p_secret TEXT,
+  p_booking_id UUID,
+  p_branch TEXT,
+  p_patient_name TEXT,
+  p_patient_phone TEXT,
+  p_notes TEXT DEFAULT NULL,
+  p_status TEXT DEFAULT 'pending'
+)
+RETURNS VOID
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  IF p_secret <> 'drkhaled-123456' THEN
+    RAISE EXCEPTION 'UNAUTHORIZED';
+  END IF;
+
+  UPDATE public.bookings
+  SET
+    branch = COALESCE(NULLIF(TRIM(p_branch), ''), branch),
+    patient_name = COALESCE(NULLIF(TRIM(p_patient_name), ''), patient_name),
+    patient_phone = COALESCE(NULLIF(TRIM(p_patient_phone), ''), patient_phone),
+    notes = NULLIF(TRIM(COALESCE(p_notes, '')), ''),
+    status = CASE
+      WHEN p_status IN ('pending', 'confirmed', 'completed', 'cancelled') THEN p_status
+      ELSE status
+    END
+  WHERE id = p_booking_id;
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION public.admin_update_booking_details(TEXT, UUID, TEXT, TEXT, TEXT, TEXT, TEXT) TO anon, authenticated;
+
 CREATE OR REPLACE FUNCTION public.admin_cancel_booking(
   p_secret TEXT,
   p_booking_id UUID
@@ -591,6 +626,20 @@ VALUES (
 ON CONFLICT (username) DO UPDATE
   SET password_hash = crypt('Drkhaled2027', gen_salt('bf')),
       role = 'admin',
+      is_active = TRUE;
+
+-- Seed Secretary Account: assistant / 123456 (Bookings CRUD only)
+INSERT INTO public.dashboard_users (username, password_hash, full_name, role, is_active)
+VALUES (
+  'assistant',
+  crypt('123456', gen_salt('bf')),
+  'السكرتارية',
+  'receptionist',
+  TRUE
+)
+ON CONFLICT (username) DO UPDATE
+  SET password_hash = crypt('123456', gen_salt('bf')),
+      role = 'receptionist',
       is_active = TRUE;
 
 CREATE OR REPLACE FUNCTION public.dashboard_login(

@@ -195,7 +195,7 @@
     },
     "roles": {
       "admin": "مدير النظام",
-      "receptionist": "موظف استقبال",
+      "receptionist": "السكرتارية (إدارة الحجوزات)",
       "editor": "محرر مقالات"
     },
     "usersAdmin": {

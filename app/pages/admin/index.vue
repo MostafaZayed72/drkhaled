@@ -18,13 +18,14 @@ import {
 import type {
   AppointmentSlot,
   BlogPost,
+  BookingStatus,
   BookingWithSlot,
   DashboardUser,
   UserRole,
   WeeklyScheduleDay,
 } from '~/types/database'
 
-const { t, locale } = useI18n()
+const { t, locale, tm, rt } = useI18n()
 const { supabase, isConfigured } = useSupabase()
 const {
   fetchAllSlotsAdmin,
@@ -34,6 +35,7 @@ const {
   deleteSlot,
   fetchBookingsAdmin,
   updateBookingStatus,
+  updateBookingDetails,
   cancelAndReleaseBooking,
   fetchWeeklyScheduleAdmin,
   saveWeekdaySchedule,
@@ -52,10 +54,15 @@ const currentUser = ref<DashboardUser | null>(null)
 const loginForm = reactive({ username: '', password: '' })
 const loginError = ref('')
 
-const canManageSlots = computed(() => currentUser.value?.role === 'admin' || currentUser.value?.role === 'receptionist')
+const canManageSlots = computed(() => currentUser.value?.role === 'admin')
 const canManageBookings = computed(() => currentUser.value?.role === 'admin' || currentUser.value?.role === 'receptionist')
 const canManageBlog = computed(() => currentUser.value?.role === 'admin' || currentUser.value?.role === 'editor')
 const canManageUsers = computed(() => currentUser.value?.role === 'admin')
+
+const branches = computed(() => {
+  const raw = tm('contact.branchesList') as unknown[]
+  return Array.isArray(raw) ? raw.map((b) => rt(b as any)) : []
+})
 
 // Dashboard Tabs
 const activeTab = ref<'slots' | 'bookings' | 'blog' | 'users'>('slots')
@@ -234,7 +241,7 @@ const loadDashboardData = async () => {
   if (!isAuthenticated.value || !isConfigured) return
   try {
     const [s, b, p, w, u] = await Promise.all([
-      canManageSlots.value ? fetchAllSlotsAdmin() : Promise.resolve([]),
+      canManageSlots.value || canManageBookings.value ? fetchAllSlotsAdmin() : Promise.resolve([]),
       canManageBookings.value ? fetchBookingsAdmin() : Promise.resolve([]),
       canManageBlog.value ? fetchAllPostsAdmin() : Promise.resolve([]),
       canManageSlots.value ? fetchWeeklyScheduleAdmin().catch(() => []) : Promise.resolve([]),
@@ -245,6 +252,9 @@ const loadDashboardData = async () => {
     posts.value = p
     weeklySchedule.value = w
     users.value = u
+    if (!newBookingForm.branch && branches.value.length > 0) {
+      newBookingForm.branch = branches.value[0] ?? ''
+    }
   } catch {
     // Handle gracefully
   }
@@ -437,6 +447,102 @@ const handleStatusChange = async (id: string, status: 'confirmed' | 'completed')
 const handleCancelRelease = async (id: string) => {
   await cancelAndReleaseBooking(id)
   await loadDashboardData()
+}
+
+// Add & Edit Bookings (Admin & Secretary)
+const showBookingForm = ref(false)
+const editingBookingId = ref<string | null>(null)
+const savingBooking = ref(false)
+const bookingBranchFilter = ref('all')
+
+const availableBookingSlots = computed(() => {
+  return slots.value.filter((s) => !s.is_booked)
+})
+
+const filteredBookings = computed(() => {
+  if (bookingBranchFilter.value === 'all') return bookings.value
+  return bookings.value.filter((b) => b.branch === bookingBranchFilter.value)
+})
+
+const newBookingForm = reactive({
+  slotId: '',
+  branch: '',
+  patientName: '',
+  patientPhone: '',
+  notes: '',
+  status: 'confirmed' as BookingStatus,
+})
+
+const openAddBooking = () => {
+  editingBookingId.value = null
+  newBookingForm.slotId = availableBookingSlots.value[0]?.id || ''
+  newBookingForm.branch = branches.value[0] || ''
+  newBookingForm.patientName = ''
+  newBookingForm.patientPhone = ''
+  newBookingForm.notes = ''
+  newBookingForm.status = 'confirmed'
+  showBookingForm.value = true
+}
+
+const openEditBooking = (b: BookingWithSlot) => {
+  editingBookingId.value = b.id
+  newBookingForm.slotId = b.slot_id
+  newBookingForm.branch = b.branch
+  newBookingForm.patientName = b.patient_name
+  newBookingForm.patientPhone = b.patient_phone
+  newBookingForm.notes = b.notes || ''
+  newBookingForm.status = b.status
+  showBookingForm.value = true
+}
+
+const closeBookingForm = () => {
+  showBookingForm.value = false
+  editingBookingId.value = null
+}
+
+const handleSaveBooking = async () => {
+  dashboardError.value = ''
+  dashboardSuccess.value = ''
+  savingBooking.value = true
+  try {
+    if (editingBookingId.value) {
+      await updateBookingDetails({
+        bookingId: editingBookingId.value,
+        branch: newBookingForm.branch,
+        patientName: newBookingForm.patientName,
+        patientPhone: newBookingForm.patientPhone,
+        notes: newBookingForm.notes,
+        status: newBookingForm.status,
+      })
+      dashboardSuccess.value =
+        locale.value === 'ar' ? 'تم تعديل الحجز بنجاح' : 'Booking updated successfully'
+    } else {
+      if (!newBookingForm.slotId) {
+        dashboardError.value =
+          locale.value === 'ar' ? 'يرجى اختيار موعد متاح' : 'Please select an available slot'
+        return
+      }
+      const created = await bookSlot({
+        slotId: newBookingForm.slotId,
+        branch: newBookingForm.branch,
+        patientName: newBookingForm.patientName,
+        patientPhone: newBookingForm.patientPhone,
+        consultationType: 'clinic',
+        notes: newBookingForm.notes || undefined,
+      })
+      if (newBookingForm.status !== 'pending') {
+        await updateBookingStatus(created.id, newBookingForm.status)
+      }
+      dashboardSuccess.value =
+        locale.value === 'ar' ? 'تم إضافة الحجز بنجاح' : 'Booking added successfully'
+    }
+    closeBookingForm()
+    await loadDashboardData()
+  } catch (err: any) {
+    dashboardError.value = err?.message || 'Error'
+  } finally {
+    savingBooking.value = false
+  }
 }
 
 const resetPostForm = () => {
@@ -724,7 +830,7 @@ const handleDeleteUser = async (id: string) => {
         </div>
 
         <!-- TAB 1: SLOTS MANAGEMENT -->
-        <div v-if="activeTab === 'slots'" class="mt-6 space-y-6">
+        <div v-if="activeTab === 'slots' && canManageSlots" class="mt-6 space-y-6">
           <!-- Weekly Schedule & Standard Generator -->
           <div class="grid gap-6 lg:grid-cols-12">
             <div class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800 lg:col-span-7">
@@ -899,15 +1005,142 @@ const handleDeleteUser = async (id: string) => {
           </div>
         </div>
 
-        <!-- TAB 2: BOOKINGS -->
-        <div v-else-if="activeTab === 'bookings'" class="mt-6">
-          <div v-if="bookings.length === 0" class="rounded-3xl bg-white p-12 text-center text-sm text-slate-500 ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+        <!-- TAB 2: BOOKINGS (Admin & Secretary CRUD) -->
+        <div v-else-if="activeTab === 'bookings' && canManageBookings" class="mt-6 space-y-5">
+          <!-- Bookings Action Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+            <div class="flex flex-wrap items-center gap-2">
+              <select
+                v-model="bookingBranchFilter"
+                class="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-700 outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              >
+                <option value="all">{{ locale === 'ar' ? 'كل الفروع' : 'All Branches' }}</option>
+                <option v-for="b in branches" :key="b" :value="b">{{ b }}</option>
+              </select>
+            </div>
+
+            <button
+              type="button"
+              @click="openAddBooking"
+              class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2.5 text-xs font-extrabold text-white shadow-sm hover:bg-emerald-800"
+            >
+              <Plus class="h-4 w-4" />
+              <span>{{ locale === 'ar' ? 'إضافة حجز جديد' : 'Add New Booking' }}</span>
+            </button>
+          </div>
+
+          <!-- Add / Edit Booking Form -->
+          <form
+            v-if="showBookingForm"
+            class="space-y-4 rounded-3xl bg-white p-6 shadow-md ring-1 ring-emerald-200 dark:bg-slate-900 dark:ring-emerald-800"
+            @submit.prevent="handleSaveBooking"
+          >
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-extrabold text-slate-900 dark:text-white">
+                {{
+                  editingBookingId
+                    ? (locale === 'ar' ? 'تعديل بيانات الحجز' : 'Edit Booking')
+                    : (locale === 'ar' ? 'إضافة حجز جديد' : 'Add New Booking')
+                }}
+              </h3>
+              <button type="button" @click="closeBookingForm" class="text-xs font-bold text-slate-500 hover:text-slate-800">
+                {{ locale === 'ar' ? 'إغلاق' : 'Close' }}
+              </button>
+            </div>
+
+            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div v-if="!editingBookingId">
+                <label class="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-300">{{ $t('admin.bookings.slot') }} *</label>
+                <select
+                  v-model="newBookingForm.slotId"
+                  required
+                  class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                >
+                  <option v-for="s in availableBookingSlots" :key="s.id" :value="s.id">
+                    {{ s.slot_date }} · {{ s.start_time.slice(0, 5) }}
+                  </option>
+                </select>
+              </div>
+
+              <div>
+                <label class="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-300">{{ $t('admin.bookings.branch') }} *</label>
+                <select
+                  v-model="newBookingForm.branch"
+                  required
+                  class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                >
+                  <option v-for="br in branches" :key="br" :value="br">{{ br }}</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-300">{{ $t('admin.bookings.patient') }} *</label>
+                <input
+                  v-model="newBookingForm.patientName"
+                  type="text"
+                  required
+                  class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                />
+              </div>
+
+              <div>
+                <label class="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-300">{{ $t('admin.bookings.phone') }} *</label>
+                <input
+                  v-model="newBookingForm.patientPhone"
+                  type="tel"
+                  required
+                  class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                />
+              </div>
+
+              <div>
+                <label class="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-300">{{ $t('admin.bookings.status') }}</label>
+                <select
+                  v-model="newBookingForm.status"
+                  class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                >
+                  <option value="pending">{{ $t('admin.bookings.statuses.pending') }}</option>
+                  <option value="confirmed">{{ $t('admin.bookings.statuses.confirmed') }}</option>
+                  <option value="completed">{{ $t('admin.bookings.statuses.completed') }}</option>
+                  <option value="cancelled">{{ $t('admin.bookings.statuses.cancelled') }}</option>
+                </select>
+              </div>
+
+              <div class="sm:col-span-2 lg:col-span-1">
+                <label class="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-300">{{ $t('admin.bookings.notes') }}</label>
+                <input
+                  v-model="newBookingForm.notes"
+                  type="text"
+                  class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                />
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button
+                type="submit"
+                :disabled="savingBooking"
+                class="rounded-xl bg-emerald-700 px-5 py-2.5 text-xs font-extrabold text-white hover:bg-emerald-800 disabled:opacity-60"
+              >
+                {{ savingBooking ? '...' : (locale === 'ar' ? 'حفظ الحجز' : 'Save Booking') }}
+              </button>
+              <button
+                type="button"
+                @click="closeBookingForm"
+                class="rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-bold dark:border-slate-700"
+              >
+                {{ $t('admin.blogAdmin.cancel') }}
+              </button>
+            </div>
+          </form>
+
+          <div v-if="filteredBookings.length === 0" class="rounded-3xl bg-white p-12 text-center text-sm text-slate-500 ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
             {{ $t('admin.bookings.noBookings') }}
           </div>
 
           <div v-else class="space-y-4">
             <div
-              v-for="b in bookings"
+              v-for="b in filteredBookings"
               :key="b.id"
               class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800"
             >
@@ -931,6 +1164,14 @@ const handleDeleteUser = async (id: string) => {
                 </div>
 
                 <div class="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    @click="openEditBooking(b)"
+                    class="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  >
+                    <Edit3 class="h-3.5 w-3.5" />
+                    <span>{{ locale === 'ar' ? 'تعديل' : 'Edit' }}</span>
+                  </button>
                   <button
                     v-if="b.status === 'pending'"
                     type="button"

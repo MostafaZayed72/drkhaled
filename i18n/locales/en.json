@@ -195,7 +195,7 @@
     },
     "roles": {
       "admin": "Administrator",
-      "receptionist": "Receptionist",
+      "receptionist": "Secretary (Bookings Only)",
       "editor": "Content Editor"
     },
     "usersAdmin": {

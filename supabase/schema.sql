@@ -65,6 +65,10 @@ ALTER TABLE public.appointment_slots ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.bookings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.blog_posts ENABLE ROW LEVEL SECURITY;
 
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT SELECT ON public.appointment_slots TO anon, authenticated;
+GRANT SELECT ON public.blog_posts TO anon, authenticated;
+
 DROP POLICY IF EXISTS "Public can view appointment slots" ON public.appointment_slots;
 CREATE POLICY "Public can view appointment slots"
   ON public.appointment_slots FOR SELECT TO anon, authenticated USING (TRUE);
@@ -556,47 +560,8 @@ $$;
 
 GRANT EXECUTE ON FUNCTION public.admin_save_weekday_schedule(TEXT, INT, BOOLEAN, JSONB, INT) TO anon, authenticated;
 
--- Seed default weekly schedule (Sat-Thu active 2 PM - 10 PM, Friday off)
-INSERT INTO public.weekly_schedule (day_of_week, is_active, slots)
-VALUES
-  (0, TRUE, '[{"start_time":"14:00","end_time":"14:45"},{"start_time":"15:00","end_time":"15:45"},{"start_time":"16:00","end_time":"16:45"},{"start_time":"17:00","end_time":"17:45"},{"start_time":"18:00","end_time":"18:45"},{"start_time":"19:00","end_time":"19:45"},{"start_time":"20:00","end_time":"20:45"},{"start_time":"21:00","end_time":"21:45"}]'::JSONB),
-  (1, TRUE, '[{"start_time":"14:00","end_time":"14:45"},{"start_time":"15:00","end_time":"15:45"},{"start_time":"16:00","end_time":"16:45"},{"start_time":"17:00","end_time":"17:45"},{"start_time":"18:00","end_time":"18:45"},{"start_time":"19:00","end_time":"19:45"},{"start_time":"20:00","end_time":"20:45"},{"start_time":"21:00","end_time":"21:45"}]'::JSONB),
-  (2, TRUE, '[{"start_time":"14:00","end_time":"14:45"},{"start_time":"15:00","end_time":"15:45"},{"start_time":"16:00","end_time":"16:45"},{"start_time":"17:00","end_time":"17:45"},{"start_time":"18:00","end_time":"18:45"},{"start_time":"19:00","end_time":"19:45"},{"start_time":"20:00","end_time":"20:45"},{"start_time":"21:00","end_time":"21:45"}]'::JSONB),
-  (3, TRUE, '[{"start_time":"14:00","end_time":"14:45"},{"start_time":"15:00","end_time":"15:45"},{"start_time":"16:00","end_time":"16:45"},{"start_time":"17:00","end_time":"17:45"},{"start_time":"18:00","end_time":"18:45"},{"start_time":"19:00","end_time":"19:45"},{"start_time":"20:00","end_time":"20:45"},{"start_time":"21:00","end_time":"21:45"}]'::JSONB),
-  (4, TRUE, '[{"start_time":"14:00","end_time":"14:45"},{"start_time":"15:00","end_time":"15:45"},{"start_time":"16:00","end_time":"16:45"},{"start_time":"17:00","end_time":"17:45"},{"start_time":"18:00","end_time":"18:45"},{"start_time":"19:00","end_time":"19:45"},{"start_time":"20:00","end_time":"20:45"},{"start_time":"21:00","end_time":"21:45"}]'::JSONB),
-  (5, FALSE, '[]'::JSONB),
-  (6, TRUE, '[{"start_time":"14:00","end_time":"14:45"},{"start_time":"15:00","end_time":"15:45"},{"start_time":"16:00","end_time":"16:45"},{"start_time":"17:00","end_time":"17:45"},{"start_time":"18:00","end_time":"18:45"},{"start_time":"19:00","end_time":"19:45"},{"start_time":"20:00","end_time":"20:45"},{"start_time":"21:00","end_time":"21:45"}]'::JSONB)
-ON CONFLICT (day_of_week) DO NOTHING;
-
--- Seed 30 Days of Clinic Appointments (2 PM - 10 PM, Friday OFF)
-DO $$
-DECLARE
-  v_day DATE;
-  v_dow INT;
-  v_slots TIME[][] := ARRAY[
-    ARRAY['14:00:00'::TIME, '14:45:00'::TIME],
-    ARRAY['15:00:00'::TIME, '15:45:00'::TIME],
-    ARRAY['16:00:00'::TIME, '16:45:00'::TIME],
-    ARRAY['17:00:00'::TIME, '17:45:00'::TIME],
-    ARRAY['18:00:00'::TIME, '18:45:00'::TIME],
-    ARRAY['19:00:00'::TIME, '19:45:00'::TIME],
-    ARRAY['20:00:00'::TIME, '20:45:00'::TIME],
-    ARRAY['21:00:00'::TIME, '21:45:00'::TIME]
-  ];
-  i INT;
-BEGIN
-  FOR d IN 0..29 LOOP
-    v_day := CURRENT_DATE + d;
-    v_dow := EXTRACT(DOW FROM v_day);
-    IF v_dow <> 5 THEN
-      FOR i IN 1..array_length(v_slots, 1) LOOP
-        INSERT INTO public.appointment_slots (slot_date, start_time, end_time, session_type)
-        VALUES (v_day, v_slots[i][1], v_slots[i][2], 'clinic')
-        ON CONFLICT (slot_date, start_time) DO NOTHING;
-      END LOOP;
-    END IF;
-  END LOOP;
-END $$;
+-- Weekly schedule & appointment slots are managed directly by the doctor in /admin
+-- (No default auto-seeded slots)
 
 -- ============================================================================
 -- Dashboard Users & Role-Based Access Control (RBAC)
@@ -649,7 +614,7 @@ CREATE OR REPLACE FUNCTION public.dashboard_login(
 RETURNS JSONB
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = public, extensions
 AS $$
 DECLARE
   v_user public.dashboard_users%ROWTYPE;
@@ -719,7 +684,7 @@ CREATE OR REPLACE FUNCTION public.admin_upsert_user(
 RETURNS VOID
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = public, extensions
 AS $$
 DECLARE
   v_id TEXT := NULLIF(TRIM(COALESCE(p_user->>'id', '')), '');

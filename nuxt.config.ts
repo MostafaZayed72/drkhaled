@@ -28,7 +28,7 @@ export default defineNuxtConfig({
       whatsappNumber: process.env.NUXT_PUBLIC_WHATSAPP_NUMBER || '201286452780',
       facebookUrl:
         process.env.NUXT_PUBLIC_FACEBOOK_URL ||
-        'https://www.facebook.com/people/%D8%AF-%D8%AE%D8%A7%D9%84%D8%AF-%D8%A7%D9%84%D8%B4%D9%82%D9%86%D9%82%D9%8A%D8%B1%D9%8A/61554771518942/',
+        'https://www.facebook.com/profile.php?id=61554771518942',
       mapsUrl: process.env.NUXT_PUBLIC_MAPS_URL || 'https://maps.app.goo.gl/aGk7ZxuqKBpSFcq68',
     },
   },

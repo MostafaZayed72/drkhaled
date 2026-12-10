@@ -513,7 +513,7 @@ const whatsappConfirmUrl = computed(() => {
 
             <div>
               <label class="mb-1.5 block text-xs font-bold text-slate-700 dark:text-slate-300">
-                {{ locale === 'ar' ? 'هل سبق إجراء حقن أو خيوط؟' : 'Previous Injectables or Threads?' }}
+                {{ locale === 'ar' ? 'هل سبق إجراء حقن أو غرز تجميلية؟' : 'Previous Injectables or Subdermal Sutures?' }}
               </label>
               <select
                 v-model="intakeForm.previousProcedures"
@@ -535,7 +535,9 @@ const whatsappConfirmUrl = computed(() => {
               class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-600 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
             >
               <option value="">{{ locale === 'ar' ? 'اختر الإجراء أو الاستشارة...' : 'Select procedure...' }}</option>
-              <option value="الخيوط التجميلية لشد الوجه">{{ locale === 'ar' ? 'الخيوط التجميلية لشد الوجه' : 'Cosmetic Thread Lifts' }}</option>
+              <option value="علاج آثار العصب السابع">{{ locale === 'ar' ? 'علاج آثار العصب السابع' : 'Facial Nerve (Bell’s Palsy) Aftermath' }}</option>
+              <option value="شد عضلات الوجه والرقبة بغرز من تحت الجلد">{{ locale === 'ar' ? 'شد عضلات الوجه والرقبة بغرز من تحت الجلد (بدون جراحة)' : 'Subdermal Face & Neck Muscle Lift' }}</option>
+              <option value="الشد المائي ومحفزات الكولاجين">{{ locale === 'ar' ? 'الشد المائي ومحفزات الكولاجين' : 'Hydro-Lift & Collagen Biostimulators' }}</option>
               <option value="حقن الفيلر التجميلي">{{ locale === 'ar' ? 'حقن الفيلر التجميلي' : 'Dermal Fillers' }}</option>
               <option value="حقن البوتوكس">{{ locale === 'ar' ? 'حقن البوتوكس' : 'Botox Injections' }}</option>
               <option value="إبر النضارة والسكين بوستر">{{ locale === 'ar' ? 'إبر النضارة والسكين بوستر' : 'Skin Boosters & Glow' }}</option>

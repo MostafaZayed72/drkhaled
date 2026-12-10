@@ -2,8 +2,8 @@
   "brand": {
     "name": "Prof. Dr. Khaled Al-Shaqanqiri",
     "clinic": "Aesthetic Medicine",
-    "title": "Injectables & Cosmetic Threads",
-    "tagline": "25 years of experience in aesthetic injections, cosmetic threads, and non-surgical procedures in Egypt, the Gulf, and Italy"
+    "title": "Injectables & Subdermal Sutures",
+    "tagline": "25 years of experience in aesthetic injections, minimally invasive subdermal cosmetic sutures, collagen biostimulators, and non-surgical procedures in Egypt, the Gulf, and Italy"
   },
   "nav": {
     "home": "Home",
@@ -17,7 +17,7 @@
   "hero": {
     "badge": "25 Years Experience in Egypt, Gulf & Italy",
     "heading": "Natural, refined beauty guided by 25 years of international aesthetic expertise",
-    "subheading": "Supervised by Prof. Dr. Khaled Al-Shaqanqiri, offering advanced aesthetic injections, cosmetic thread lifts, and comprehensive non-surgical aesthetic procedures with the highest medical safety standards.",
+    "subheading": "Supervised by Prof. Dr. Khaled Al-Shaqanqiri, offering advanced aesthetic injections, minimally invasive subdermal cosmetic sutures, collagen biostimulators, and comprehensive non-surgical aesthetic procedures with the highest medical safety standards.",
     "ctaPrimary": "Book Your Appointment",
     "ctaSecondary": "Explore Procedures",
     "stat1Label": "Years Experience",
@@ -27,20 +27,20 @@
     "stat3Label": "International Practice",
     "stat3Value": "Egypt · Gulf · Italy",
     "cardSubtitle": "Professor of Aesthetic Medicine — Egypt, Gulf & Italy",
-    "cardBio": "Specialized in dermal fillers, Botox, non-surgical cosmetic thread lifts, skin boosters, and facial contouring."
+    "cardBio": "Specialized in dermal fillers, Botox, minimally invasive subdermal cosmetic sutures, collagen biostimulators, and facial contouring."
   },
   "about": {
     "badge": "About Prof. Dr. Khaled Al-Shaqanqiri",
     "title": "Over 25 Years of International Excellence in Aesthetic Medicine",
     "description": "Extensive clinical and academic expertise across Egypt, the Gulf region, and Italy for natural, safe aesthetic outcomes.",
     "bioParagraphs": [
-      "Prof. Dr. Khaled Al-Shaqanqiri is a renowned specialist in non-surgical aesthetic medicine with over 25 years of clinical experience across Egypt, the Gulf, and Italy, specializing in precision injectables and modern cosmetic threads.",
+      "Prof. Dr. Khaled Al-Shaqanqiri is a renowned specialist in non-surgical aesthetic medicine with over 25 years of clinical experience across Egypt, the Gulf, and Italy, specializing in precision injectables, minimally invasive subdermal cosmetic sutures, and collagen biostimulators.",
       "His clinical philosophy is built on precise anatomical assessment for each patient to achieve harmonious, natural facial rejuvenation without exaggeration, using only globally certified products.",
       "For convenient access across Egypt, Prof. Dr. Khaled Al-Shaqanqiri welcomes patients across 8 premier branches: Heliopolis, New Cairo (5th Settlement), Mohandessin, Sheikh Zayed, Madinaty, Nasr City, Shebin El-Kom, and Alexandria (Smouha)."
     ],
     "points": [
       "Over 25 years of documented international experience in Egypt, the Gulf, and Italy.",
-      "Globally certified, authentic dermal fillers, Botox, and cosmetic threads.",
+      "Globally certified, authentic dermal fillers, Botox, collagen biostimulators, and subdermal sutures.",
       "Individualized facial assessment designed to preserve natural expressions.",
       "Accessible care across 8 well-equipped branches in Greater Cairo, Delta, and Alexandria."
     ]
@@ -51,8 +51,8 @@
     "subtitle": "A full spectrum of non-surgical aesthetic treatments designed to enhance your natural harmony.",
     "items": [
       {
-        "title": "Cosmetic Thread Lifts",
-        "desc": "Non-surgical face, neck, and brow lifting using advanced medical threads that stimulate natural collagen."
+        "title": "Subdermal Cosmetic Sutures (Minimally Invasive)",
+        "desc": "Non-surgical face, neck, and brow lifting performed simply in-clinic via minimally invasive subdermal sutures."
       },
       {
         "title": "Dermal Fillers",
@@ -63,8 +63,8 @@
         "desc": "Smoothing dynamic forehead and eye-area lines while maintaining natural expression, plus hyperhidrosis care."
       },
       {
-        "title": "Skin Boosters & Glow",
-        "desc": "Deep dermal hydration and biorevitalization to boost collagen, elasticity, and radiant skin texture."
+        "title": "Skin Boosters & Collagen Biostimulators",
+        "desc": "Deep dermal hydration and collagen biostimulation to boost elasticity, firmness, and radiant skin texture."
       },
       {
         "title": "Jawline & Chin Contouring",
@@ -151,7 +151,7 @@
   "blog": {
     "badge": "Aesthetic Education",
     "title": "Aesthetic Medicine Articles & Tips",
-    "subtitle": "Evidence-based insights on injectables, cosmetic threads, and skin rejuvenation.",
+    "subtitle": "Evidence-based insights on injectables, minimally invasive subdermal sutures, and collagen biostimulators.",
     "readMore": "Read Article",
     "allPosts": "All Articles",
     "backToBlog": "Back to Articles",
@@ -165,7 +165,7 @@
     "relatedTitle": "Related Articles"
   },
   "footer": {
-    "about": "Prof. Dr. Khaled Al-Shaqanqiri — 25 years of experience in aesthetic injections, cosmetic threads, and non-surgical aesthetics across Egypt, the Gulf, and Italy.",
+    "about": "Prof. Dr. Khaled Al-Shaqanqiri — 25 years of experience in aesthetic injections, minimally invasive subdermal sutures, collagen biostimulators, and non-surgical aesthetics across Egypt, the Gulf, and Italy.",
     "quickLinks": "Quick Links",
     "contact": "Contact Us",
     "whatsappChat": "Chat on WhatsApp",

@@ -30,21 +30,13 @@ const closeMobile = () => {
   <header class="sticky top-0 z-40 border-b border-emerald-900/10 bg-white/85 backdrop-blur-md transition-colors dark:border-slate-800 dark:bg-slate-950/85">
     <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
       <!-- Brand -->
-      <NuxtLink :to="localePath('/')" class="flex items-center gap-3 group" @click="closeMobile">
+      <NuxtLink :to="localePath('/')" class="flex items-center group" :aria-label="$t('brand.name')" @click="closeMobile">
         <div class="h-12 w-12 overflow-hidden rounded-full bg-white p-0.5 shadow-sm ring-1 ring-emerald-700/15 transition-transform group-hover:scale-105">
           <img
             src="/images/logo.jpg"
             :alt="$t('brand.name')"
             class="h-full w-full object-contain"
           />
-        </div>
-        <div class="leading-tight">
-          <div class="text-base font-extrabold text-emerald-800 dark:text-white sm:text-lg">
-            {{ $t('brand.name') }}
-          </div>
-          <div class="text-xs font-bold text-[#D4942A]">
-            {{ $t('brand.clinic') }} · {{ $t('brand.title') }}
-          </div>
         </div>
       </NuxtLink>
 

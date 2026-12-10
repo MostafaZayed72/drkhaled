@@ -16,8 +16,8 @@ export const DEFAULT_BLOG_POSTS: BlogPost[] = [
     category_en: 'Facial Nerve Care',
     cover_image: '/images/blog-facial-palsy.jpg',
     published: true,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
+    created_at: '2026-12-10T12:00:00.000Z',
+    updated_at: '2026-12-10T12:00:00.000Z',
   },
   {
     id: 'post-2',
@@ -32,8 +32,8 @@ export const DEFAULT_BLOG_POSTS: BlogPost[] = [
     category_en: 'Subdermal Lift',
     cover_image: '/images/blog-subdermal-lift.jpg',
     published: true,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
+    created_at: '2026-12-10T12:00:00.000Z',
+    updated_at: '2026-12-10T12:00:00.000Z',
   },
   {
     id: 'post-3',
@@ -48,8 +48,8 @@ export const DEFAULT_BLOG_POSTS: BlogPost[] = [
     category_en: 'Hydro-Lift & Collagen',
     cover_image: '/images/blog-hydro-collagen.jpg',
     published: true,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
+    created_at: '2026-12-10T12:00:00.000Z',
+    updated_at: '2026-12-10T12:00:00.000Z',
   },
 ]
 

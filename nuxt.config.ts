@@ -44,6 +44,7 @@ export default defineNuxtConfig({
   },
 
   i18n: {
+    baseUrl: 'https://www.drkhaledelshakankiry.com',
     locales: [
       {
         code: 'ar',

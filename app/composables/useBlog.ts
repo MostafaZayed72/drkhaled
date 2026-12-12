@@ -4,6 +4,22 @@ const ADMIN_SECRET = 'drkhaled-123456'
 
 export const DEFAULT_BLOG_POSTS: BlogPost[] = [
   {
+    id: 'post-4',
+    slug: 'daily-skincare-youthful-radiance-collagen-guide',
+    title_ar: 'دليل العناية اليومية بالبشرة: أسرار النضارة، الترطيب، والحفاظ على الكولاجين الطبيعي',
+    title_en: 'Daily Skincare Guide: Secrets to Hydration, Glow & Preserving Natural Collagen',
+    excerpt_ar: 'نصائح طبية شاملة ومعلومات عامة للحفاظ على نضارة البشرة ومرونتها، والوقاية من علامات الإجهاد المبكر، مع أهم أسس تحفيز الكولاجين.',
+    excerpt_en: 'Comprehensive medical tips for maintaining radiant, resilient skin, preventing early fatigue signs, and supporting natural collagen.',
+    content_ar: `تبدأ صحة البشرة وإشراقتها من العادات اليومية البسيطة قبل أي إجراء تجميلي. فالحفاظ على مرونة الجلد ونضارته يعتمد على روتين متوازن يحمي مخزون الكولاجين الطبيعي ويمنح الوجه مظهراً حيوياً ومشرقاً في مختلف المراحل العمرية.\n\nأولاً: ركائز الروتين اليومي لصحة البشرة\n• التنظيف اللطيف: استخدام غسول مناسب لنوع البشرة صباحاً ومساءً لإزالة الشوائب دون تجريد الجلد من زيوته الطبيعية.\n• الترطيب العميق: اختيار مرطبات غنية بحمض الهيالورونيك والسيراميد للحفاظ على حاجز البشرة رطباً وممتلئاً.\n• الحماية من الشمس: تطبيق واقي الشمس يومياً هو الخطوة الأهم على الإطلاق لمنع تكسّر ألياف الكولاجين وظهور التصبغات والخطوط الرفيعة.\n\nثانياً: نمط الحياة وتغذية البشرة من الداخل\n• شرب كميات كافية من الماء يومياً لدعم مرونة الأنسجة وتقليل بهتان البشرة.\n• تناول أطعمة غنية بمضادات الأكسدة وفيتامين سي والبروتينات لدعم بناء الكولاجين الطبيعي.\n• الحصول على قسط كافٍ من النوم الليلي، حيث تنشط خلاله عمليات تجدد خلايا الجلد.\n\nثالثاً: متى نلجأ إلى جلسات العناية الطبية في العيادة؟\nعندما تحتاج البشرة إلى دعم إضافي لاستعادة الترطيب العميق أو تعزيز تماسك الأنسجة، توفر العيادات المتخصصة جلسات لطيفة وموجهة مثل إبر النضارة، الشد المائي، ومحفزات الكولاجين، والتي تُصمم حسب تقييم الطبيب لنوع البشرة واحتياجها الفعلي.\n\nالخلاصة:\nالاهتمام المستمر بالبشرة، إلى جانب التقييم الطبي الدقيق مع أ.د. خالد الشقنقيري بخبرة تمتد لأكثر من 25 عاماً في مصر والخليج وإيطاليا، يمنحك بشرة صحية وإطلالة طبيعية متوازنة تدوم طويلاً.`,
+    content_en: `Healthy, radiant skin begins with consistent daily habits long before any cosmetic visit. Preserving skin elasticity and vitality relies on a balanced routine that protects your natural collagen reserves and keeps your complexion refreshed at every age.\n\n1. Core Pillars of Daily Skincare\n• Gentle Cleansing: Use a cleanser suited to your skin type morning and evening to remove impurities without stripping natural moisture.\n• Deep Hydration: Choose moisturizers enriched with hyaluronic acid and ceramides to keep the skin barrier supple and resilient.\n• Daily Sun Protection: Applying broad-spectrum sunscreen every day is the single most effective step to prevent collagen breakdown, pigmentation, and fine lines.\n\n2. Lifestyle & Inner Skin Nourishment\n• Stay well-hydrated throughout the day to support tissue elasticity and prevent dullness.\n• Include antioxidant-rich foods, vitamin C, and quality proteins to fuel natural collagen synthesis.\n• Prioritize restful night sleep, when skin cell renewal is at its peak.\n\n3. When Clinic Treatments Support Your Routine\nWhen skin needs an extra boost in deep hydration or firmness, specialized clinic care—such as skin boosters, Hydro-Lift, and collagen biostimulators—can be tailored by your physician to match your skin’s exact needs.\n\nThe Takeaway:\nConsistent daily care paired with an expert assessment by Prof. Dr. Khaled Al-Shaqanqiri—backed by over 25 years of experience in Egypt, the Gulf, and Italy—helps you maintain a naturally vibrant, healthy complexion.`,
+    category_ar: 'العناية بالبشرة',
+    category_en: 'Skincare Guide',
+    cover_image: '/images/blog-skincare-seo.jpg',
+    published: true,
+    created_at: '2026-12-12T12:00:00.000Z',
+    updated_at: '2026-12-12T12:00:00.000Z',
+  },
+  {
     id: 'post-1',
     slug: 'facial-palsy-aftermath-modern-aesthetic-treatment',
     title_ar: 'علاج آثار العصب السابع بأحدث التقنيات الطبية والتجميلية بدون جراحة',
